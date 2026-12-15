@@ -186,7 +186,7 @@ def main():
     w(f"\\node[fill=white,text=cwn!60] at ({f(tx(2.5))},{f(yw)}) {{time}};")
 
     # ------------------------------------------------ panel (b)
-    yt = YB1 + 0.31
+    yt = YB1 + 0.38
     w(f"\\node[anchor=base west,font=\\footnotesize] at ({f(X0 - 0.45)},{f(yt)}) {{(b) regret against the window (log scale)}};")
     w(f"\\draw[->,cwn!65,line width=0.45pt] ({f(X0)},{f(YB0)}) -- ({f(X1 + 0.05)},{f(YB0)});")
     w(f"\\draw[->,cwn!65,line width=0.45pt] ({f(X0)},{f(YB0)}) -- ({f(X0)},{f(YB1 + 0.08)});")
@@ -223,10 +223,10 @@ def main():
         w(f"\\node[anchor=north,text={col}!85!black] at ({f(x)},{f(YB0 - 0.01)}) {{${lab_w}$}};")
         w(f"\\node[anchor=south,text={col}!85!black] at ({f(x)},{f(y + 0.05)}) {{${lab_r}$}};")
     # curve labels on the left (relearning) branches and the drift line
-    wl = 34.0
-    w(f"\\node[anchor=south west,text=cwc!85!black,lab] at ({f(lx(wl))},{f(ly(classical(wl)) + 0.05)}) {{classical $T\\sqrt{{K/w}}$}};")
-    wl = 20.0
-    w(f"\\node[anchor=north west,text=cwq!85!black,lab] at ({f(lx(wl) + 0.04)},{f(ly(quantum(wl)) - 0.03)}) {{quantum $KT/w$}};")
+    wl = 28.0
+    w(f"\\node[anchor=south west,text=cwc!85!black] at ({f(lx(wl))},{f(ly(classical(wl)))}) {{classical $T\\sqrt{{K/w}}$}};")
+    wl = 75.0
+    w(f"\\node[anchor=north east,text=cwq!85!black] at ({f(lx(wl))},{f(ly(quantum(wl)) - 0.075)}) {{quantum $KT/w$}};")
     wd = 1.6e3
     w(f"\\node[anchor=north west,text=cwd!85!black,lab] at ({f(lx(wd) + 0.05)},{f(ly(drift(wd)) - 0.06)}) {{drift $V_Tw$}};")
     w("\\end{tikzpicture}")
