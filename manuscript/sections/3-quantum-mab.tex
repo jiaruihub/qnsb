@@ -1,0 +1,100 @@
+\section{Non-Stationary Quantum MAB}\label{sec:mab}
+
+\subsection{Upper bound}\label{ssec:mab-ub}
+The proof of Theorem~\ref{thm:mab-ub} has three steps. First we use Assumption~\ref{ass:oracle-smooth} to bound the error of a quantum estimate under drift (Lemma~\ref{lem:drift}). We then express dynamic regret in terms of regret within each block (Proposition~\ref{prop:template}). Finally, we bound the regret of quantum successive elimination in a block, first for stationary rewards and then under drift (Lemmas~\ref{lem:stat-block} and~\ref{lem:robust}).
+
+\begin{lemma}[Appendix~\ref{app:drift}]\label{lem:drift}
+Let $\mathcal B=\{b,\ldots,e\}$ and define $\Vpath(\mathcal B)=\sum_{t=b}^{e-1}\max_k|\mu_{k,t+1}-\mu_{k,t}|$. For an arm $k$ with $\sigma_k>0$, run the estimator of Lemma~\ref{lem:check} on arm $k$ during a stage contained in $\mathcal B$, and let $\widehat\mu_k$ be its output. Under Assumption~\ref{ass:oracle-smooth}, there is a constant $C_0$, depending only on $L_{\mathcal O}$, such that if $\varepsilon\ge C_0\Vpath(\mathcal B)$, then with probability at least $1-\delta$,
+\begin{equation}\label{eq:driftP}
+|\widehat\mu_k-\mu_{k,t}|
+\le\varepsilon+\Vpath(\mathcal B)
+\qquad\text{for all }t\in\mathcal B.
+\end{equation}
+If $\sigma_k=0$, one measured query returns the current mean exactly, and the same conclusion holds deterministically.
+\end{lemma}
+
+The estimator in Lemma~\ref{lem:check} takes the median of $O(\log(1/\delta))$ runs. For a fixed oracle, each run succeeds with probability at least $2/3$. When $\varepsilon<4\sigma_k$, a run uses $O(\sigma_k/\varepsilon)$ queries. By Assumption~\ref{ass:oracle-smooth}, the oracle changes by at most $L_{\mathcal O}\Vpath(\mathcal B)/\sigma_k$ within the block. A hybrid argument replaces each call in turn with a call to the oracle at the start of the stage. The total variation distance between the two output distributions is $O(\Vpath(\mathcal B)/\varepsilon)$. This change is small when $\varepsilon\ge C_0\Vpath(\mathcal B)$. For $\varepsilon\ge4\sigma_k$, one direct measurement per run suffices. In either case, each run succeeds with probability above $1/2$, and the median raises it to at least $1-\delta$. Comparing one run at a time keeps the factor $\log(1/\delta)$ out of the drift condition.
+
+We now analyze the cost of restarting. Each block begins with fresh estimates. The next proposition applies to any stationary bandit algorithm whose regret within a block satisfies the stated bound under drift.
+
+\begin{proposition}[Appendix~\ref{app:reduction}]\label{prop:template}
+For an integer $w\in[1,T]$, partition $[T]$ into $\lceil T/w\rceil$ consecutive blocks of length at most $w$, restarting (discarding all coherent state) at each block. For a block $\mathcal B$ let $k_{\mathcal B}^\star$ be the arm best at the block's start and $R_{\mathcal B}^{\mathrm{fix}} =\E[\sum_{t\in\mathcal B}(\mu_{k_{\mathcal B}^\star,t}-\mu_{a_t,t})]$. Then, with no assumption on how $V_T$ is distributed across blocks,
+\begin{equation}\label{eq:decomp}
+R(T)\;\le\;\sum_{\mathcal B}\Big(R_{\mathcal B}^{\mathrm{fix}}+2w\,\Vpath(\mathcal B)\Big).
+\end{equation}
+Suppose in addition that, for some drift-sensitivity factor $\kappa(w)\ge0$ and stationary-block regret bound $R_{\mathrm{stat}}(w)$, the subroutine satisfies
+\begin{equation}\label{eq:robust}
+R_{\mathcal B}^{\mathrm{fix}}\;\le\;R_{\mathrm{stat}}(w)+\kappa(w)\,w\,\Vpath(\mathcal B)
+\end{equation}
+on every block. Then $R(T)\le\lceil T/w\rceil R_{\mathrm{stat}}(w)+(\kappa(w)+2)V_Tw$.
+\end{proposition}
+
+To see why~\eqref{eq:decomp} holds, consider the best arm at the start of a block. Each arm's mean changes by at most $\Vpath(\mathcal B)$, so the initial best arm trails the current best by at most $2\Vpath(\mathcal B)$ per round. Balancing the learning and drift costs gives the coherence window $w^\star\asymp\sqrt{\qmass T/V_T}$ up to logarithmic factors (Figure~\ref{fig:restart-balance}). Theorem~\ref{thm:bob} explains how to learn the window when $V_T$ is unknown.
+
+Within each block, quantum successive elimination (Algorithm~\ref{alg:elim}) maintains a set $S$ of arms that may be best. At level $r=1,2,\ldots$, it estimates each arm in $S$ to resolution (additive error) $\varepsilon_r=2^{-r}$. It removes an arm if its upper confidence bound falls below another arm's lower bound. If too few rounds remain to complete the next level, it plays a surviving arm for the rest of the block. At resolution $\varepsilon$, estimating arm $k$ costs $\Otil(\max\{1,\sigma_k/\varepsilon\})$ queries. Even a coarse estimate requires one query. The floor $\varepsilon_{\mathrm{flr}}$ limits how far the algorithm refines its estimates so that all levels fit within the block.
+
+\begin{algorithm}[t]
+\caption{Quantum successive elimination (one block)}
+\label{alg:elim}
+\begin{algorithmic}[1]
+\STATE \textbf{Input:} block length $w$; confidence $\delta$; deviations $\{\sigma_k\}_{k\in[K]}$.
+\STATE $S\leftarrow[K]$; $r\leftarrow1$; $r_{\max}\leftarrow\lceil\log_2(\max\{2,w/\qmass\})\rceil$; $L\leftarrow\log(Kr_{\max}/\delta)$; $\varepsilon_{\mathrm{flr}}\leftarrow C_{\mathrm{flr}}\qmass Lr_{\max}/w$ for a large absolute constant $C_{\mathrm{flr}}$
+\WHILE{$|S|>1$, $\varepsilon_r:=2^{-r}\ge\varepsilon_{\mathrm{flr}}$, and the level-$r$ estimates below fit in the block's remaining rounds}
+\STATE for each $k\in S$, estimate $\widehat\mu_k$ to resolution $\varepsilon_r$ at confidence $\delta/(Kr_{\max})$ using $\lceil C_{\mathrm{me}}\max\{1,\sigma_k/\varepsilon_r\}L\rceil$ queries (Lemma~\ref{lem:check})
+\STATE remove from $S$ every $k$ with $\widehat\mu_k+\varepsilon_r<\max_{j\in S}\widehat\mu_j-\varepsilon_r$;\quad $r\leftarrow r+1$
+\ENDWHILE
+\STATE play an arbitrary surviving arm for the block's remaining rounds
+\end{algorithmic}
+\end{algorithm}
+
+Consider a stationary block. A suboptimal arm with gap $\Delta_k=\mu^\star-\mu_k$ can be eliminated at resolution $\Theta(\Delta_k)$ after $\Otil(\max\{1,\sigma_k/\Delta_k\})$ queries. Multiplying the query count by the gap gives a regret bound of $\Otil(\Delta_k+\sigma_k)$. Summing over arms and using $\Delta_k\le1$ gives $\Otil(K+\snorm1)=\Otil(\qmass)$. When refinement stops at the floor $\varepsilon_{\mathrm{flr}}=\Otil(\qmass/w)$, each survivor's gap is $O(\varepsilon_{\mathrm{flr}})$. Playing a survivor for the remaining rounds therefore costs at most $\Otil(\qmass)$ in regret.
+
+\begin{lemma}[Appendix~\ref{app:stat-block}]\label{lem:stat-block}
+On a stationary block of length $w$, Algorithm~\ref{alg:elim} incurs $R_{\mathrm{stat}}(w)\le\qmass\polylog(Kw/\delta)+\delta w=\Otil(\qmass)+\delta w$: the dependence on $w$ is only poly-logarithmic.
+\end{lemma}
+
+Under drift, Lemma~\ref{lem:drift} guarantees accuracy only while the resolution is large compared with the block's variation $D=\Vpath(\mathcal B)$. At each such level, at least one surviving arm is within $O(D\log w)$ of the current optimum. By the time the resolution falls below this threshold, every surviving arm is nearly optimal. The remaining rounds then cost only $\Otil(wD)$ in regret. This establishes the robustness condition~\eqref{eq:robust}.
+
+\begin{lemma}[Appendix~\ref{app:robust}]\label{lem:robust}
+On any block $\mathcal B$, Algorithm~\ref{alg:elim}'s expected regret against the moving optimum is $\Otil(\qmass+w\Vpath(\mathcal B))+\delta w$. Since $\mu^\star_t\ge\mu_{k^\star_{\mathcal B},t}$, this also bounds $R^{\mathrm{fix}}_{\mathcal B}$, so \eqref{eq:robust} holds with $R_{\mathrm{stat}}(w)=\Otil(\qmass)+\delta w$ and $\kappa(w)=\polylog(Kw/\delta)$.
+\end{lemma}
+
+\begin{theorem}[Appendix~\ref{app:mab-ub}]\label{thm:mab-ub}
+Under Assumption~\ref{ass:oracle-smooth}, run Algorithm~\ref{alg:elim} with hard restarts every $w$ rounds at $\delta=1/(2T)$. For every integer $w\in[1,T]$, $R(T)=\Otil(T\qmass/w+V_T w)$, and the window $w^\star=\min\{T,\lceil\sqrt{\qmass T/V_T}\rceil\}$ ($w^\star=T$ if $V_T=0$) gives
+\[
+R(T)=\Otil\big(K+\sqrt{K V_T T}\big)\qquad\text{for every }V_T\ge0.
+\]
+\end{theorem}
+
+The result follows by inserting Lemma~\ref{lem:robust} into Proposition~\ref{prop:template} and balancing relearning, $T\qmass/w$, against drift, $V_Tw$. In the moderate-drift regime the rate is $\Otil(\sqrt{KV_TT})$, which is the classical rate multiplied by $(KV_T/T)^{1/6}\le1$ (Appendix~\ref{app:moderate}).
+
+For piecewise constant means with $\Upsilon_T$ change points, $V_T\le\Upsilon_T$. Theorem~\ref{thm:mab-ub} then gives $\Otil(K+\sqrt{K\Upsilon_TT})$. With at least one change point, this matches the best classical switching rate \citep{auer2019adaptively} up to logarithmic factors. Classical algorithms already achieve a $\sqrt T$ dependence for a fixed number of abrupt changes. Many small changes can instead force classical regret to grow as $T^{2/3}$.
+
+\subsection{Lower bound}\label{ssec:mab-lb}
+We show that no learner querying one arm at a time can improve the square-root rate in the moderate-drift regime. We divide the horizon into batches of length $H$ and randomly perturb one arm's mean at the start of each batch. If the gap $\varepsilon$ is small enough, the learner cannot reliably identify the best arm in $H$ queries. This forces regret $\Omega(\varepsilon H)$ per batch while using only $O(\varepsilon T/H)$ variation overall. In the two-point family of Proposition~\ref{prop:family}, the oracle changes by at most $3\varepsilon/\sigma_k$ when its mean changes by $\varepsilon$. The next lemma uses this bound to show how hard it is to distinguish two environments, even for a learner that retains quantum memory across arm switches and delays measurement (Definition~\ref{def:one-arm}).
+
+\begin{lemma}[Appendix~\ref{app:lb-com}]\label{lem:com}
+Let environments $\nu$ and $\nu'$ from the family of Proposition~\ref{prop:family} differ only in arm $k$'s means, by at most $\varepsilon$ at every round. Run a learner that queries one arm at a time over an interval of rounds, starting from the same classical--quantum state under $\nu$ and $\nu'$; let $N_k$ be its number of calls to arm $k$ in the interval and $\rho^{\nu},\rho^{\nu'}$ its final states (record and workspace). Then $\|\rho^{\nu}-\rho^{\nu'}\|_{\mathrm{tr}}\le(6\varepsilon/\sigma_k)\,\E_{\nu'}[N_k]$.
+\end{lemma}
+
+We use two constructions. For a large group of arms with comparable bounds on their standard deviations, we raise the mean of one arm chosen uniformly at random. The learner must locate this arm, which we call the ``location needle''.
+
+\begin{lemma}[Appendix~\ref{app:lb-location}]\label{lem:perbatch}
+Let $G\subseteq[K]$ with $|G|=K_G\ge8$ and $\sigma_j\in(\bar\sigma/2,\bar\sigma]$ for $j\in G$; write $S_G=\sum_{j\in G}\sigma_j$. Under the location needle on $G$, which raises one uniformly random arm of $G$ to mean $\tfrac12+\varepsilon$ and keeps every other arm at $\tfrac12$, with $\varepsilon\le\bar\sigma/4$: if $\varepsilon\le S_G/(c_0H)$ for a suitable absolute constant $c_0$, the expected within-batch regret is $\ge\varepsilon H/4$.
+\end{lemma}
+
+For a small group of arms, we instead vary the sign of the change in one arm's mean. The learner must decide whether to play that arm or avoid it.
+
+\begin{lemma}[Appendix~\ref{app:lb-sign}]\label{lem:sign}
+Under the sign needle on arm $k_0$, which sets $\mu_{k_0}=\tfrac12\pm\varepsilon$ with a uniformly random sign and keeps every other arm at $\tfrac12$, with $\varepsilon\le\sigma_{k_0}/4$: if $\varepsilon\le\sigma_{k_0}/(c_0H)$, the expected within-batch regret is $\ge\varepsilon H/8$.
+\end{lemma}
+
+In both constructions, the relation between $\varepsilon$ and $H$ makes the batch too short to distinguish the alternatives reliably. By Lemma~\ref{lem:com}, detecting a shift of $\varepsilon$ in arm $j$ requires about $\sigma_j/\varepsilon$ queries to that arm, regardless of queries to other arms. Locating the changed arm thus requires about $S_G/\varepsilon$ queries, and determining the sign takes about $\sigma_{k_0}/\varepsilon$.
+
+For general deviation profiles, we group arms whose deviation bounds differ by at most a factor of two. One group captures the sum of the bounds up to a logarithmic factor.
+
+\begin{theorem}[Appendix~\ref{app:lb-theorem}]\label{thm:mab-lb}
+There are absolute constants $c,c_1,c_2>0$ such that the following holds for every $K\ge2$ and every learner that queries one arm at a time (Definition~\ref{def:one-arm}), with the supremum taken over environments from the family of Proposition~\ref{prop:family} with variation at most $V_T$. If $\sigma_k=\tfrac12$ for every $k$, then $\sup R(T)\ge c\sqrt{KV_TT}$ for every $V_T\in[c_1K/T,\,c_2T/K]$. For every deviation profile, $\sup R(T)=\Omtil(\sqrt{\snorm1V_TT})$ on a range of $V_T$ given in Appendix~\ref{app:lb-theorem}.
+\end{theorem}
+
+Summing over batches, Lemmas~\ref{lem:perbatch} and~\ref{lem:sign} give regret $\Omega(\varepsilon T)$ if $\varepsilon\lesssim S_G/H$ and $2\varepsilon T/H\le V_T$. Choosing $H\asymp\sqrt{S_GT/V_T}$ yields $\Omega(\sqrt{S_GV_TT})$. For bounded rewards with $\sigma_k=\tfrac12$ for all arms and $V_T\in[c_1K/T,c_2T/K]$, the bounds therefore match at $\Thetil(\sqrt{KV_TT})$. For fixed $K$ and $V_T$ in the moderate-drift regime, quantum access improves the dependence on the horizon from $T^{2/3}$ to $T^{1/2}$. Drift can force the learner to identify the best arm repeatedly, so even a quantum learner that queries one arm at a time cannot recover the polylogarithmic regret of the stationary case.

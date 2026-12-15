@@ -1,0 +1,27 @@
+\section{Non-Stationary Quantum Linear Bandits}\label{sec:lin}
+
+With a large or infinite action set, estimating each action separately becomes impractical. In a linear bandit, the reward of one action gives information about others through the shared parameter. With $\A$ and $\{\theta_t\}$ as in Section~\ref{sec:model}, the learner chooses $x_t\in\A$ at round $t$ and makes one call to that action's quantum oracle. The reward lies in $[0,1]$ and has mean $\langle x_t,\theta_t\rangle$. For a block $\mathcal B=\{b,\ldots,e\}$, define its variation as $\Vpath_{\A}(\mathcal B)=\sum_{t=b}^{e-1}\sup_{x\in\A}|\langle x,\theta_{t+1}-\theta_t\rangle|$. These variations sum to at most $B_T$. Fix an action $x_{\mathcal B}^\star\in\argmax_{x\in\A}\langle x,\theta_b\rangle$ that is optimal at the start of the block. The regret relative to that action is $R_{\mathcal B}^{\mathrm{fix}}:=\E[\sum_{t\in\mathcal B}\langle x_{\mathcal B}^\star-x_t,\theta_t\rangle]$.
+
+Within each block we run a stationary quantum linear bandit algorithm. For example, the quantum linear UCB algorithm (QLinUCB) of \citet{wan2023quantum} uses quantum mean estimation to evaluate an optimistic action. It fits the parameter by weighted least squares, assigning each estimate of accuracy $\varepsilon$ a weight of $\varepsilon^{-2}$. For bounded rewards it needs only $\Otil(d)$ updates and incurs $\Otil(d^2)$ stationary regret. Our restart procedure (Algorithm~\ref{alg:lin-restart}, Appendix~\ref{app:lin-reduction}) starts a fresh copy of the chosen algorithm in each block, discarding its confidence set and quantum state at the boundary. Classical restarted LinUCB uses the same structure \citep{zhao2020simple}. Here the oracle can change during a quantum computation, so Theorem~\ref{thm:lin} requires the subroutine to remain stable under drift within each block.
+
+As in Proposition~\ref{prop:template}, we first bound the cost of comparing against the best action at each round. The variation over the action set replaces $\Vpath(\mathcal B)$. Both the optimal mean reward and the mean reward of $x_{\mathcal B}^\star$ change by at most this amount. The comparison therefore adds at most $2w\Vpath_{\A}(\mathcal B)$ to the regret relative to $x_{\mathcal B}^\star$.
+
+\begin{theorem}[Appendix~\ref{app:lin-reduction}]\label{thm:lin}
+Let $R_{\mathrm{stat}}^{\mathrm{lin}}(w,d,\A)$ be the stationary regret of the restarted subroutine, and suppose that on every block of length at most $w$ it satisfies $R_{\mathcal B}^{\mathrm{fix}}\le R_{\mathrm{stat}}^{\mathrm{lin}}(w,d,\A)+\kappa_{\mathrm{lin}}(w)w\Vpath_{\A}(\mathcal B)$. Hard restarts every $w$ rounds then give
+\[
+R(T)\le\left\lceil\frac{T}{w}\right\rceil
+R_{\mathrm{stat}}^{\mathrm{lin}}(w,d,\A)
++(\kappa_{\mathrm{lin}}(w)+2)B_Tw.
+\]
+If $R_{\mathrm{stat}}^{\mathrm{lin}}=\Otil(C_d)$ with $C_d\ge1$ and $\kappa_{\mathrm{lin}}(w)=\polylog(T)$, the window $w=\min\{T,\lceil\sqrt{C_dT/B_T}\rceil\}$ ($w=T$ if $B_T=0$) gives $R(T)=\Otil(C_d+\sqrt{C_dB_TT})$ for every $B_T\in[0,T]$.
+\end{theorem}
+
+Theorem~\ref{thm:lin} gives a conditional reduction. With QLinUCB's stationary complexity $C_d=d^2$ \citep{wan2023quantum}, it would give $\Otil(d^2+d\sqrt{B_TT})$ if QLinUCB satisfies the stability condition (Appendix~\ref{app:lin-qlinucb}). We expect that adjusting the confidence sets and weights to account for drift could ensure stability, but we leave this step open. Improvements in the stationary dependence on dimension would carry over directly. For learners that query one action at a time, the following lower bound shows why the dependence on $B_T$ and $T$ is unavoidable. Taking the standard basis as the action set turns a $d$-dimensional linear bandit into a $d$-armed MAB.
+
+\begin{proposition}[Appendix~\ref{app:lin-lb}]\label{prop:lin-lb}
+With $\A=\{e_1,\dots,e_d\}$ and the constants of Theorem~\ref{thm:mab-lb}, every learner that queries one action at a time has
+\[
+\sup R(T)\ge c\sqrt{dB_TT},
+\qquad B_T\in[c_1d/T,c_2T/d].
+\]
+\end{proposition}

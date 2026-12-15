@@ -1,0 +1,66 @@
+\section{Upper Bound for an Unknown Variation Budget (Theorem~\ref{thm:bob})}\label{app:bob}
+If $\qmass>T$, then $\qmass^{1/3}T^{2/3}\ge T$ and the theorem follows from $R(T)\le T$. Assume $\qmass\le T$. The epoch length $E=\min\{T,\lceil\qmass^{2/3}T^{1/3}\rceil\}$ satisfies $E\le T$, so the number of epochs $m=\lceil T/E\rceil$ satisfies $m\le2T/E$. If $E=1$, then $T=1$ and the result again follows from $R(T)\le T$. We therefore assume $E\ge2$. Let $e_i\le E$ and $\Vpath_i$ denote the length and internal variation of epoch $i$, respectively. Then $\sum_i\Vpath_i\le V_T$.
+
+Algorithm~\ref{alg:bob} uses companion calls because an oracle query inside a quantum computation yields no separate reward sample for EXP3. We group consecutive rounds into pairs. The first call in each pair is the \emph{primary} call, the next query of Algorithm~\ref{alg:elim}. The second is a forward query to the same arm on a fresh register. We measure it immediately to obtain $X_{i,s}\in[0,1]$. The base algorithm ignores this sample. Each epoch contains $n_i=\lfloor e_i/2\rfloor$ pairs and at most one unpaired round. For fixed $w\in J$, let $\mathrm{base}(w)$ restart Algorithm~\ref{alg:elim} every $w$ primary calls and at every epoch boundary, with confidence $1/(2T)$ per block. Let
+\[
+Z_i(w):=\sum_{s=1}^{n_i}X_{i,s}
+\]
+be the sum of the companion rewards in epoch $i$. The corresponding payoff is $2Z_i(w)\in[0,E]$. Algorithm~\ref{alg:bob} observes $Z_i=Z_i(w_i)$.
+
+We first bound regret on the primary rounds. Between two successive primary calls, a mean can change and then return to its original value. We therefore bound changes in both the means and the oracles by summing over all intervening rounds, including the companion calls. The proof of Lemma~\ref{lem:drift} then applies to the primary calls with total variation at most $\Vpath_i$ for the epoch. Proposition~\ref{prop:template} and Lemmas~\ref{lem:stat-block}--\ref{lem:robust} give
+\[
+R_i^{\rm pri}(w)
+\le\Otil\left(\left(\frac{n_i}{w}+1\right)\qmass+w\Vpath_i\right).
+\]
+Write $d_t=\max_k|\mu_{k,t+1}-\mu_{k,t}|$ and let $\Delta_{a,t}=\mu_t^\star-\mu_{a,t}$ denote the instantaneous gap. The companion call uses the same arm one round later, so $\Delta_{a,t+1}\le\Delta_{a,t}+2d_t$. Over the epoch, the companion calls incur at most the regret of the primary calls plus $2\Vpath_i$. Any unpaired round costs at most one. Summing over epochs gives
+\[
+R(\mathrm{base}(w))
+\le\Otil\left(\left(\frac{T}{w}+m\right)\qmass+wV_T\right)+2V_T+m
+=\Otil\left(\frac{T}{w}\qmass+wV_T\right). \tag{S1}
+\]
+The last equality follows from $w\le\lfloor E/2\rfloor$, which implies $m\le2T/E\le T/w$, together with $\qmass\ge1$ and $w\ge1$.
+
+We next bound the error in expected reward when we use twice the companion reward to represent both rounds of a pair. Let $\mathcal F_{i,s}$ denote the history just before pair $s$ in epoch $i$, including the choice of primary action $a_{i,s}$ at round $t_{i,s}$. Since the companion call uses a fresh register and the base algorithm ignores its outcome, we have
+\[
+\left|2\E Z_i(w)
+-\E\sum_{s=1}^{n_i}\big(\mu_{a_{i,s},t_{i,s}}+\mu_{a_{i,s},t_{i,s}+1}\big)\right|
+\le\sum_{s=1}^{n_i}d_{t_{i,s}}\le\Vpath_i, \tag{S2}
+\]
+where we used $\E[X_{i,s}\mid\mathcal F_{i,s}]=\mu_{a_{i,s},t_{i,s}+1}$ and $|\mu_{a_{i,s},t_{i,s}+1}-\mu_{a_{i,s},t_{i,s}}|\le d_{t_{i,s}}$. An unpaired round adds at most one. Thus replacing total reward by twice the sum of the companion rewards, $2\sum_iZ_i$, changes the expectation by at most $V_T+m$. This holds both for a fixed window and for the windows chosen by EXP3.
+
+To apply the EXP3 guarantee, imagine sampling a table of payoffs in advance, independently of the random seed of EXP3. For each epoch $i$ and window $w\in J$, simulate an independent run of $\mathrm{base}(w)$ from a fresh state, including all random choices and measurement outcomes. Record its companion sum $Z_i(w)$. In epoch $i$, use the run for the window selected by EXP3. This gives the same distribution as Algorithm~\ref{alg:bob} because the environment is fixed in advance and the base learner starts each epoch from a fresh state. Conditional on this table, EXP3 faces a standard adversarial bandit problem with gains $2Z_i(w)/E\in[0,1]$. For every fixed $w\in J$, its regret guarantee gives
+\[
+\E\sum_{i=1}^m2\big(Z_i(w)-Z_i(w_i)\big)
+\le2E\sqrt{(e-1)m|J|\log|J|}
+=\Otil\big(\sqrt{ET}\big), \tag{S3}
+\]
+with zero regret from window selection when $|J|=1$. Write $\mathrm{Rew}(\cdot)$ for a policy's total reward. Combining (S1)--(S3) gives, for every $w\in J$,
+\[
+\begin{aligned}
+R(T)
+&\le\left(\E\sum_t\mu_t^\star-\E\sum_i2Z_i(w)\right)
+ +\E\sum_i2\big(Z_i(w)-Z_i(w_i)\big)\\
+&\qquad+\left(\E\sum_i2Z_i(w_i)-\E\mathrm{Rew}(\text{Algorithm \ref{alg:bob}})\right)\\
+&\le\Otil\left(\frac{T}{w}\qmass+wV_T+\sqrt{ET}\right).
+\end{aligned}
+\tag{S4}
+\]
+The bound absorbs the payoff approximation error $V_T+m$ because $V_T\le\sqrt{\qmass V_TT}$ for $V_T\le T$ and $m=O(T\qmass/E)=O(T\qmass/w)$ for $w\le E/2$.
+
+Finally, let $W=\max\{1,\lfloor E/2\rfloor\}=\Theta(E)$. For $V_T>0$, set $w^\star=\sqrt{\qmass T/V_T}$. Take $w^\star=\infty$ when $V_T=0$. Choose $w^\dagger$ as the largest power of two at most $\min\{w^\star,W\}$. Then $w^\dagger\ge\tfrac12\min\{w^\star,W\}$. If $w^\star\le W$, we have
+\[
+\frac{T}{w^\dagger}\qmass+w^\dagger V_T
+=O\big(\sqrt{\qmass V_TT}\big).
+\]
+If $w^\star>W$, then $V_T<\qmass T/W^2$ and, since $W=\Theta(E)$,
+\[
+\frac{T}{w^\dagger}\qmass+w^\dagger V_T
+=O\left(\frac{T}{E}\qmass\right).
+\]
+For $E=\Theta(\qmass^{2/3}T^{1/3})$, $T\qmass/E\asymp\sqrt{ET}\asymp\qmass^{1/3}T^{2/3}$, so (S4) proves
+\[
+R(T)\le\Otil\left(\sqrt{\qmass V_TT}+\qmass^{1/3}T^{2/3}\right)
+\]
+for every $V_T\in[0,T]$. Algorithm~\ref{alg:bob} does not need to know $V_T$.
+
+Since $\qmass\le3K/2$, this gives $\Otil(\sqrt{KV_TT}+K^{1/3}T^{2/3})$ as stated in Theorem~\ref{thm:bob}. The first term dominates the second exactly when $V_T\ge(T/K)^{1/3}$. For bounded rewards, both terms are at most the classical known-$V_T$ rate $\Thetil((KV_T)^{1/3}T^{2/3})$ whenever $1\lesssim V_T\le T/K$. \hfill$\square$

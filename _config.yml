@@ -1,0 +1,16 @@
+# GitHub Pages hosts the paper. Code and research data stay in the repository.
+exclude:
+  - alpine
+  - docs
+  - experiments
+  - figures
+  - legacy
+  - manuscript
+  - qnsb
+  - results
+  - tests
+  - CITATION.cff
+  - LICENSE
+  - Makefile
+  - README.md
+  - pyproject.toml

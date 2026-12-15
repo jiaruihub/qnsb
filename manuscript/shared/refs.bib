@@ -1,0 +1,618 @@
+% ==========================================================================
+% References for: Non-Stationary Quantum Bandits under a Variation Budget
+% Citations verified via arXiv / proceedings (June 2026). Page numbers and
+% venue details checked where noted; a final pass before submission is still
+% advisable for any entry marked %% CHECK.
+% ==========================================================================
+
+% ---------- Classical non-stationary bandits (foundation) ----------
+@inproceedings{besbes2014nonstationary,
+  author    = {Besbes, Omar and Gur, Yonatan and Zeevi, Assaf},
+  title     = {Stochastic Multi-Armed-Bandit Problem with Non-stationary Rewards},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {27},
+  year      = {2014}
+}
+
+@article{besbes2015nonstationary,
+  author  = {Besbes, Omar and Gur, Yonatan and Zeevi, Assaf},
+  title   = {Non-Stationary Stochastic Optimization},
+  journal = {Operations Research},
+  volume  = {63},
+  number  = {5},
+  pages   = {1227--1244},
+  year    = {2015}
+}
+
+@inproceedings{cheung2019nonstationary,
+  author    = {Cheung, Wang Chi and Simchi-Levi, David and Zhu, Ruihao},
+  title     = {Learning to Optimize under Non-Stationarity},
+  booktitle = {Proceedings of the 22nd International Conference on Artificial
+               Intelligence and Statistics (AISTATS)},
+  series    = {PMLR},
+  volume    = {89},
+  pages     = {1079--1087},
+  year      = {2019}
+}
+
+@inproceedings{garivier2011switching,
+  author    = {Garivier, Aur{\'e}lien and Moulines, Eric},
+  title     = {On Upper-Confidence Bound Policies for Switching Bandit Problems},
+  booktitle = {Algorithmic Learning Theory (ALT)},
+  year      = {2011},
+  note      = {arXiv:0805.3415}
+}
+
+% ---------- Bandit foundations and applications (introduction) ----------
+@article{auer2002finite,
+  author  = {Auer, Peter and Cesa-Bianchi, Nicol{\`o} and Fischer, Paul},
+  title   = {Finite-time Analysis of the Multiarmed Bandit Problem},
+  journal = {Machine Learning},
+  volume  = {47},
+  number  = {2},
+  pages   = {235--256},
+  year    = {2002}
+}
+
+@article{thompson1933likelihood,
+  author  = {Thompson, William R.},
+  title   = {On the Likelihood that One Unknown Probability Exceeds Another in View of the Evidence of Two Samples},
+  journal = {Biometrika},
+  volume  = {25},
+  number  = {3--4},
+  pages   = {285--294},
+  year    = {1933}
+}
+
+@inproceedings{li2010contextual,
+  author    = {Li, Lihong and Chu, Wei and Langford, John and Schapire, Robert E.},
+  title     = {A Contextual-Bandit Approach to Personalized News Article Recommendation},
+  booktitle = {Proceedings of the 19th International Conference on World Wide Web (WWW)},
+  pages     = {661--670},
+  year      = {2010}
+}
+
+@article{villar2015multi,
+  author  = {Villar, Sof{\'i}a S. and Bowden, Jack and Wason, James},
+  title   = {Multi-armed Bandit Models for the Optimal Design of Clinical Trials: Benefits and Challenges},
+  journal = {Statistical Science},
+  volume  = {30},
+  number  = {2},
+  pages   = {199--215},
+  year    = {2015}
+}
+
+% ---------- Classical lower bounds used as baselines ----------
+@article{auer2002nonstochastic,
+  author  = {Auer, Peter and Cesa-Bianchi, Nicol{\`o} and Freund, Yoav and Schapire, Robert E.},
+  title   = {The Nonstochastic Multiarmed Bandit Problem},
+  journal = {SIAM Journal on Computing},
+  volume  = {32},
+  number  = {1},
+  pages   = {48--77},
+  year    = {2002}
+}
+
+@inproceedings{dani2008linear,
+  author    = {Dani, Varsha and Hayes, Thomas P. and Kakade, Sham M.},
+  title     = {Stochastic Linear Optimization under Bandit Feedback},
+  booktitle = {21st Annual Conference on Learning Theory (COLT)},
+  pages     = {355--366},
+  year      = {2008}
+}
+
+@book{lattimore2020bandit,
+  author    = {Lattimore, Tor and Szepesv{\'a}ri, Csaba},
+  title     = {Bandit Algorithms},
+  publisher = {Cambridge University Press},
+  year      = {2020}
+}
+
+% ---------- Classical / quantum successive elimination (for the MAB subroutine) ----------
+@article{evendar2006action,
+  author  = {Even-Dar, Eyal and Mannor, Shie and Mansour, Yishay},
+  title   = {Action Elimination and Stopping Conditions for the Multi-Armed Bandit and Reinforcement Learning Problems},
+  journal = {Journal of Machine Learning Research},
+  volume  = {7},
+  pages   = {1079--1105},
+  year    = {2006}
+}
+
+@book{slivkins2019introduction,
+  author    = {Slivkins, Aleksandrs},
+  title     = {Introduction to Multi-Armed Bandits},
+  publisher = {Foundations and Trends in Machine Learning},
+  year      = {2019},
+  note      = {arXiv:1904.07272}
+}
+
+@article{lumbreras2022multiarmed,
+  author  = {Lumbreras, Josep and Haapasalo, Erkka and Tomamichel, Marco},
+  title   = {Multi-armed Quantum Bandits: Exploration versus Exploitation When Learning Properties of Quantum States},
+  journal = {Quantum},
+  volume  = {6},
+  pages   = {749},
+  year    = {2022},
+  note    = {arXiv:2108.13050}
+}
+
+% ---------- Stationary quantum bandits (the subroutines we restart) ----------
+@inproceedings{wan2023quantum,
+  author    = {Wan, Zongqi and Zhang, Zhijie and Li, Tongyang and Zhang, Jialin and Sun, Xiaoming},
+  title     = {Quantum Multi-Armed Bandits and Stochastic Linear Bandits Enjoy Logarithmic Regrets},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
+  volume    = {37},
+  pages     = {10087--10094},
+  year      = {2023}
+}
+
+@inproceedings{wang2021quantum,
+  author    = {Wang, Daochen and You, Xuchen and Li, Tongyang and Childs, Andrew M.},
+  title     = {Quantum Exploration Algorithms for Multi-Armed Bandits},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
+  volume    = {35},
+  pages     = {10102--10110},
+  year      = {2021}
+}
+
+@article{yi2025quantum,
+  author  = {Yi, Bongsoo and Kang, Yue and Li, Yao},
+  title   = {Quantum {L}ipschitz Bandits},
+  journal = {arXiv preprint arXiv:2504.02251},
+  year    = {2025}
+}
+
+@article{wu2023quantum,
+  author  = {Wu, Yulian and Guan, Chaowen and Aggarwal, Vaneet and Wang, Di},
+  title   = {Quantum Heavy-Tailed Bandits},
+  journal = {arXiv preprint arXiv:2301.09680},
+  year    = {2023}
+}
+
+@article{casale2020quantum,
+  author  = {Casal{\'e}, Balthazar and Di Molfetta, Giuseppe and Kadri, Hachem and Ralaivola, Liva},
+  title   = {Quantum Bandits},
+  journal = {Quantum Machine Intelligence},
+  volume  = {2},
+  number  = {1},
+  pages   = {11},
+  year    = {2020},
+  note    = {arXiv:2002.06395}
+}
+
+% ---------- Quantum mean estimation: primitives and lower bound ----------
+@article{montanaro2015quantum,
+  author  = {Montanaro, Ashley},
+  title   = {Quantum Speedup of Monte Carlo Methods},
+  journal = {Proceedings of the Royal Society A},
+  volume  = {471},
+  number  = {2181},
+  pages   = {20150301},
+  year    = {2015}
+}
+
+@inproceedings{kothari2023mean,
+  author    = {Kothari, Robin and O'Donnell, Ryan},
+  title     = {Mean Estimation When You Have the Source Code; or, Quantum Monte Carlo Methods},
+  booktitle = {Proceedings of the 2023 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)},
+  pages     = {1186--1215},
+  year      = {2023}
+}
+
+@inproceedings{hamoudi2021quantum,
+  author    = {Hamoudi, Yassine},
+  title     = {Quantum Sub-Gaussian Mean Estimator},
+  booktitle = {29th Annual European Symposium on Algorithms (ESA)},
+  series    = {LIPIcs},
+  volume    = {204},
+  pages     = {50:1--50:17},
+  year      = {2021},
+  note      = {arXiv:2108.12172}
+}
+
+@inproceedings{nayak1999quantum,
+  author    = {Nayak, Ashwin and Wu, Felix},
+  title     = {The Quantum Query Complexity of Approximating the Median and Related Statistics},
+  booktitle = {Proceedings of the 31st Annual ACM Symposium on Theory of Computing (STOC)},
+  pages     = {384--393},
+  year      = {1999}
+}
+
+@article{brassard2002quantum,
+  author  = {Brassard, Gilles and H{\o}yer, Peter and Mosca, Michele and Tapp, Alain},
+  title   = {Quantum Amplitude Amplification and Estimation},
+  journal = {Contemporary Mathematics},
+  volume  = {305},
+  pages   = {53--74},
+  year    = {2002},
+  note    = {arXiv:quant-ph/0005055}
+}
+
+% ---------- Variable-time / adversary tools (used only in the optional appendix) ----------
+@article{ambainis2010search,
+  author  = {Ambainis, Andris},
+  title   = {Quantum Search with Variable Times},
+  journal = {Theory of Computing Systems},
+  volume  = {47},
+  number  = {3},
+  pages   = {786--807},
+  year    = {2010},
+  doi     = {10.1007/s00224-009-9219-1}
+}
+
+@inproceedings{ambainis2012variable,
+  author    = {Ambainis, Andris},
+  title     = {Variable Time Amplitude Amplification and Quantum Algorithms for Linear Algebra Problems},
+  booktitle = {29th International Symposium on Theoretical Aspects of Computer Science (STACS)},
+  series    = {LIPIcs},
+  volume    = {14},
+  pages     = {636--647},
+  year      = {2012}
+}
+
+@article{ambainis2002quantum,
+  author  = {Ambainis, Andris},
+  title   = {Quantum Lower Bounds by Quantum Arguments},
+  journal = {Journal of Computer and System Sciences},
+  volume  = {64},
+  number  = {4},
+  pages   = {750--767},
+  year    = {2002},
+  note    = {arXiv:quant-ph/0002066}
+}
+
+% ---------- Quantum change detection (future-work direction) ----------
+@article{fanizza2023ultimate,
+  author  = {Fanizza, Marco and Hirche, Christoph and Calsamiglia, John},
+  title   = {Ultimate Limits for Quickest Quantum Change-Point Detection},
+  journal = {Physical Review Letters},
+  volume  = {131},
+  number  = {2},
+  pages   = {020602},
+  year    = {2023},
+  note    = {arXiv:2208.03265; QUSUM}
+}
+
+@inproceedings{auer2019adaptively,
+  author    = {Auer, Peter and Gajane, Pratik and Ortner, Ronald},
+  title     = {Adaptively tracking the best bandit arm with an unknown number of distribution changes},
+  booktitle = {Proceedings of the 32nd Conference on Learning Theory (COLT)},
+  pages     = {138--158},
+  year      = {2019}
+}
+
+% Restored for the camera-ready (held back during double-blind review; original
+% entry preserved in 04_latex/submitted_source/camera_ready_HuSparse2025.bib).
+% Proceedings name per the IEEE/Curran table of contents (starts on p. 114).
+@inproceedings{HuSparse2025,
+  author    = {Hu, Jiarui and Chen, Wenzhi and Singh, Shipra and Chen, Lijun},
+  title     = {An Efficient Quantum Algorithm for Sparse Linear Bandits via Smoothed Exploration},
+  booktitle = {2026 International Conference on Quantum Control, Computing and Learning (qCCL)},
+  publisher = {IEEE},
+  year      = {2026}
+}
+
+% Added for the camera-ready (writing pass, December 5), as the AI review suggested.
+@inproceedings{wei2021nonstationary,
+  author    = {Wei, Chen-Yu and Luo, Haipeng},
+  title     = {Non-stationary Reinforcement Learning without Prior Knowledge: An Optimal Black-box Approach},
+  booktitle = {Proceedings of the 34th Conference on Learning Theory (COLT)},
+  series    = {PMLR},
+  volume    = {134},
+  pages     = {4300--4354},
+  year      = {2021}
+}
+
+@inproceedings{zhao2020simple,
+  author    = {Zhao, Peng and Zhang, Lijun and Jiang, Yuan and Zhou, Zhi-Hua},
+  title     = {A Simple Approach for Non-stationary Linear Bandits},
+  booktitle = {Proceedings of the 23rd International Conference on Artificial
+               Intelligence and Statistics (AISTATS)},
+  series    = {PMLR},
+  volume    = {108},
+  pages     = {746--755},
+  year      = {2020}
+}
+
+@article{buchholz2025multiarmed,
+  author  = {Buchholz, Simon and K{\"u}bler, Jonas M. and Sch{\"o}lkopf, Bernhard},
+  title   = {Multi-Armed Bandits and Quantum Channel Oracles},
+  journal = {Quantum},
+  volume  = {9},
+  pages   = {1672},
+  year    = {2025},
+  doi     = {10.22331/q-2025-03-25-1672}
+}
+
+
+%%%% NEW ONES
+% ---------- Added for the extended related work (Appendix K) and the intro ----------
+% Classical foundations
+@article{robbins1952some,
+  author  = {Robbins, Herbert},
+  title   = {Some Aspects of the Sequential Design of Experiments},
+  journal = {Bulletin of the American Mathematical Society},
+  volume  = {58},
+  number  = {5},
+  pages   = {527--535},
+  year    = {1952}
+}
+
+@article{lai1985asymptotically,
+  author  = {Lai, Tze Leung and Robbins, Herbert},
+  title   = {Asymptotically Efficient Adaptive Allocation Rules},
+  journal = {Advances in Applied Mathematics},
+  volume  = {6},
+  number  = {1},
+  pages   = {4--22},
+  year    = {1985}
+}
+
+@article{gittins1979bandit,
+  author  = {Gittins, John C.},
+  title   = {Bandit Processes and Dynamic Allocation Indices},
+  journal = {Journal of the Royal Statistical Society: Series B (Methodological)},
+  volume  = {41},
+  number  = {2},
+  pages   = {148--177},
+  year    = {1979}
+}
+
+@book{berry1985bandit,
+  author    = {Berry, Donald A. and Fristedt, Bert},
+  title     = {Bandit Problems: Sequential Allocation of Experiments},
+  publisher = {Chapman and Hall},
+  year      = {1985}
+}
+
+@article{bubeck2012regret,
+  author  = {Bubeck, S{\'e}bastien and Cesa-Bianchi, Nicol{\`o}},
+  title   = {Regret Analysis of Stochastic and Nonstochastic Multi-armed Bandit Problems},
+  journal = {Foundations and Trends in Machine Learning},
+  volume  = {5},
+  number  = {1},
+  pages   = {1--122},
+  year    = {2012}
+}
+
+@article{russo2018tutorial,
+  author  = {Russo, Daniel J. and Van Roy, Benjamin and Kazerouni, Abbas and Osband, Ian and Wen, Zheng},
+  title   = {A Tutorial on {T}hompson Sampling},
+  journal = {Foundations and Trends in Machine Learning},
+  volume  = {11},
+  number  = {1},
+  pages   = {1--96},
+  year    = {2018}
+}
+
+% Applications
+@article{press2009bandit,
+  author  = {Press, William H.},
+  title   = {Bandit Solutions Provide Unified Ethical Models for Randomized Clinical Trials and Comparative Effectiveness Research},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume  = {106},
+  number  = {52},
+  pages   = {22387--22392},
+  year    = {2009}
+}
+
+@inproceedings{radlinski2008learning,
+  author    = {Radlinski, Filip and Kleinberg, Robert and Joachims, Thorsten},
+  title     = {Learning Diverse Rankings with Multi-Armed Bandits},
+  booktitle = {Proceedings of the 25th International Conference on Machine Learning (ICML)},
+  pages     = {784--791},
+  year      = {2008}
+}
+
+@inproceedings{gai2010learning,
+  author    = {Gai, Yi and Krishnamachari, Bhaskar and Jain, Rahul},
+  title     = {Learning Multiuser Channel Allocations in Cognitive Radio Networks: A Combinatorial Multi-Armed Bandit Formulation},
+  booktitle = {2010 IEEE Symposium on New Frontiers in Dynamic Spectrum (DySPAN)},
+  pages     = {1--9},
+  year      = {2010}
+}
+
+% Structured, graph and multi-agent variants
+@inproceedings{kleinberg2008multi,
+  author    = {Kleinberg, Robert and Slivkins, Aleksandrs and Upfal, Eli},
+  title     = {Multi-Armed Bandits in Metric Spaces},
+  booktitle = {Proceedings of the 40th Annual ACM Symposium on Theory of Computing (STOC)},
+  pages     = {681--690},
+  year      = {2008}
+}
+
+@article{kleinberg2019bandits,
+  author  = {Kleinberg, Robert and Slivkins, Aleksandrs and Upfal, Eli},
+  title   = {Bandits and Experts in Metric Spaces},
+  journal = {Journal of the ACM},
+  volume  = {66},
+  number  = {4},
+  pages   = {30:1--30:77},
+  year    = {2019}
+}
+
+@inproceedings{chakraborty2026multi,
+  author    = {Chakraborty, Sourav and Rege, Amit Kiran and Monteleoni, Claire and Chen, Lijun},
+  title     = {Multi-Agent {L}ipschitz Bandits},
+  booktitle = {Proceedings of the 29th International Conference on Artificial Intelligence and Statistics (AISTATS)},
+  series    = {PMLR},
+  volume    = {300},
+  pages     = {4429--4437},
+  year      = {2026}
+}
+
+@inproceedings{mannor2011bandits,
+  author    = {Mannor, Shie and Shamir, Ohad},
+  title     = {From Bandits to Experts: On the Value of Side-Observations},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {24},
+  pages     = {684--692},
+  year      = {2011}
+}
+
+@article{alon2017nonstochastic,
+  author  = {Alon, Noga and Cesa-Bianchi, Nicol{\`o} and Gentile, Claudio and Mannor, Shie and Mansour, Yishay and Shamir, Ohad},
+  title   = {Nonstochastic Multi-Armed Bandits with Graph-Structured Feedback},
+  journal = {SIAM Journal on Computing},
+  volume  = {46},
+  number  = {6},
+  pages   = {1785--1826},
+  year    = {2017}
+}
+
+@inproceedings{zhang2023multi,
+  author    = {Zhang, Tianpeng and Johansson, Kasper and Li, Na},
+  title     = {Multi-Armed Bandit Learning on a Graph},
+  booktitle = {57th Annual Conference on Information Sciences and Systems (CISS)},
+  pages     = {1--6},
+  publisher = {IEEE},
+  year      = {2023}
+}
+
+@inproceedings{paschalidis2024cooperative,
+  author    = {Paschalidis, Phevos and Zhang, Runyu and Li, Na},
+  title     = {Cooperative Multi-Agent Graph Bandits: {UCB} Algorithm and Regret Analysis},
+  booktitle = {2024 American Control Conference (ACC)},
+  pages     = {4044--4049},
+  year      = {2024}
+}
+
+@inproceedings{rege2025bandit,
+  author    = {Rege, Amit Kiran and Chakraborty, Sourav and Chen, Lijun and Monteleoni, Claire},
+  title     = {Bandit Learning on Dynamic Graphs},
+  booktitle = {NeurIPS 2025 Workshop: Second Workshop on Aligning Reinforcement Learning Experimentalists and Theorists},
+  year      = {2025}
+}
+
+@inproceedings{chakraborty2026flickering,
+  author    = {Chakraborty, Sourav and Rege, Amit Kiran and Monteleoni, Claire and Chen, Lijun},
+  title     = {Flickering Multi-Armed Bandits},
+  booktitle = {Proceedings of the 8th Annual Learning for Dynamics and Control Conference (L4DC)},
+  series    = {PMLR},
+  volume    = {331},
+  pages     = {1--70},
+  year      = {2026}
+}
+
+@inproceedings{chakraborty2026learning,
+  author    = {Chakraborty, Sourav and Rege, Amit Kiran and Monteleoni, Claire and Chen, Lijun},
+  title     = {Learning from Local Walks on Dynamic Graphs with Bandit Feedback},
+  booktitle = {Proceedings of the 65th IEEE Conference on Decision and Control (CDC)},
+  year      = {2026},
+  note      = {To appear. arXiv:2607.10571}
+}
+
+@inproceedings{dekel2014bandits,
+  author    = {Dekel, Ofer and Ding, Jian and Koren, Tomer and Peres, Yuval},
+  title     = {Bandits with Switching Costs: {$T^{2/3}$} Regret},
+  booktitle = {Proceedings of the 46th Annual ACM Symposium on Theory of Computing (STOC)},
+  pages     = {459--467},
+  year      = {2014}
+}
+
+% Incentivized exploration
+@inproceedings{frazier2014incentivizing,
+  author    = {Frazier, Peter and Kempe, David and Kleinberg, Jon and Kleinberg, Robert},
+  title     = {Incentivizing Exploration},
+  booktitle = {Proceedings of the 15th ACM Conference on Economics and Computation (EC)},
+  pages     = {5--22},
+  year      = {2014}
+}
+
+@inproceedings{mansour2015bayesian,
+  author    = {Mansour, Yishay and Slivkins, Aleksandrs and Syrgkanis, Vasilis},
+  title     = {{B}ayesian Incentive-Compatible Bandit Exploration},
+  booktitle = {Proceedings of the 16th ACM Conference on Economics and Computation (EC)},
+  pages     = {565--582},
+  year      = {2015}
+}
+
+@inproceedings{wang2018multi,
+  author    = {Wang, Siwei and Huang, Longbo},
+  title     = {Multi-Armed Bandits with Compensation},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {31},
+  pages     = {5114--5122},
+  year      = {2018}
+}
+
+@article{sellke2023price,
+  author  = {Sellke, Mark and Slivkins, Aleksandrs},
+  title   = {The Price of Incentivizing Exploration: A Characterization via {T}hompson Sampling and Sample Complexity},
+  journal = {Operations Research},
+  volume  = {71},
+  number  = {5},
+  pages   = {1706--1732},
+  year    = {2023}
+}
+
+@inproceedings{liu2020incentivized,
+  author    = {Liu, Zhiyuan and Wang, Huazheng and Shen, Fan and Liu, Kai and Chen, Lijun},
+  title     = {Incentivized Exploration for Multi-Armed Bandits under Reward Drift},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
+  volume    = {34},
+  pages     = {4981--4988},
+  year      = {2020}
+}
+
+@inproceedings{chakraborty2024incentivized,
+  author    = {Chakraborty, Sourav and Chen, Lijun},
+  title     = {Incentivized Exploration of Non-Stationary Stochastic Bandits},
+  booktitle = {2024 American Control Conference (ACC)},
+  pages     = {3563--3569},
+  year      = {2024}
+}
+
+@inproceedings{chakraborty2025incentivized,
+  author    = {Chakraborty, Sourav and Rege, Amit Kiran and Monteleoni, Claire and Chen, Lijun},
+  title     = {Incentivized {L}ipschitz Bandits},
+  booktitle = {Proceedings of the 64th IEEE Conference on Decision and Control (CDC)},
+  pages     = {5120--5125},
+  year      = {2025}
+}
+
+% Non-stationary bandits: change detection
+@inproceedings{liu2018change,
+  author    = {Liu, Fang and Lee, Joohyun and Shroff, Ness},
+  title     = {A Change-Detection Based Framework for Piecewise-Stationary Multi-Armed Bandit Problem},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
+  volume    = {32},
+  pages     = {3651--3658},
+  year      = {2018}
+}
+
+@inproceedings{cao2019nearly,
+  author    = {Cao, Yang and Wen, Zheng and Kveton, Branislav and Xie, Yao},
+  title     = {Nearly Optimal Adaptive Procedure with Change Detection for Piecewise-Stationary Bandit},
+  booktitle = {Proceedings of the 22nd International Conference on Artificial Intelligence and Statistics (AISTATS)},
+  series    = {PMLR},
+  volume    = {89},
+  pages     = {418--427},
+  year      = {2019}
+}
+
+% Quantum bandits
+@article{liu2026quantum,
+  author  = {Liu, Maoli and Li, Zhuohua and Lui, John C. S.},
+  title   = {Quantum Multi-Armed Bandits and Linear Bandits: Lower Bounds and Algorithms},
+  journal = {arXiv preprint arXiv:2608.14319},
+  year    = {2026}
+}
+
+@inproceedings{dai2023quantum,
+  author    = {Dai, Zhongxiang and Lau, Gregory Kang Ruey and Verma, Arun and Shu, Yao and Low, Bryan Kian Hsiang and Jaillet, Patrick},
+  title     = {Quantum {B}ayesian Optimization},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {36},
+  year      = {2023}
+}
+
+@inproceedings{hikima2024quantum,
+  author    = {Hikima, Yasunari and Murao, Kazunori and Takemori, Sho and Umeda, Yuhei},
+  title     = {Quantum Kernelized Bandits},
+  booktitle = {Proceedings of the 40th Conference on Uncertainty in Artificial Intelligence (UAI)},
+  series    = {PMLR},
+  volume    = {244},
+  pages     = {1640--1657},
+  year      = {2024}
+}

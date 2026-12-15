@@ -1,0 +1,5 @@
+\section{Conclusion}\label{sec:disc}
+
+With quantum mean estimation, a learner can identify promising arms in fewer queries and can therefore afford to restart more often. In the moderate-drift regime, balancing the cost of relearning against drift improves the horizon dependence of dynamic regret from $T^{2/3}$ to $\sqrt T$. This rate is optimal up to logarithmic factors for learners that query one arm at a time. With an unknown budget, the learner can choose the interval adaptively at an additional cost.
+
+The regret bounds count oracle calls. Our main upper bound requires a Lipschitz condition on how the oracles change with the means. In our simulations of a single estimate, canonical amplitude estimation outperformed sampling only below a drift of about $10^{-4}$ per call. Longer circuits also required lower gate error rates. Open questions include whether weaker oracle assumptions suffice, whether querying arms in superposition helps, and which linear bandit algorithms remain stable under drift. We also leave open how to adapt the window to local drift and how much regret is unavoidable when the budget is unknown.

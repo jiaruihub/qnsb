@@ -1,0 +1,79 @@
+% full.tex: the extended version for arXiv (main text, references, Appendices A-K).
+% Same template and fonts as the proceedings; the preprint option drops the
+% AAAI copyright line, and the appendices are set in one column.
+\pdfoutput=1
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage[preprint]{aaai2027}
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+%
+\input{shared/preamble}
+\fullversiontrue
+% The appendices are part of this document, so no pointer (see camera-ready.tex).
+\newcommand{\extendedversionnote}{}
+\usepackage{float}
+%
+\pdfinfo{
+/TemplateVersion (2027.2)
+}
+
+\setcounter{secnumdepth}{1}
+
+\input{shared/frontmatter}
+
+% The first-page note sits where the AAAI copyright line goes in the proceedings.
+% \copyrighttext{Extended version of the paper accepted at AAAI-27. Appendices~\mbox{\ref{app:reduction}--\ref{app:coherent}} add the complete proofs and the experimental details.}
+\copyrighttext{Extended version of the paper accepted at AAAI-27. Appendices~\mbox{\ref{app:reduction}--\ref{app:related}} add the complete proofs, the experimental details and a longer discussion of related work.}
+
+\begin{document}
+\maketitle
+
+\input{shared/abstract}%
+
+% Links block: must sit between (not within) the abstract and the main body.
+\begin{links}
+    \link{Code}{https://github.com/jiaruihub/qnsb}
+\end{links}
+
+% The % after each \input stops TeX from adding a space at the end of the
+% file's last paragraph, so the text sets exactly as if it were inline.
+\input{sections/1-introduction}%
+
+\input{sections/2-problem-setting}%
+
+\input{sections/3-quantum-mab}%
+
+\input{sections/4-coherence-window}%
+
+\input{sections/5-linear-bandits}%
+
+\input{sections/6-experiments}%
+
+\input{sections/7-conclusion}%
+
+\input{sections/acknowledgments}%
+
+% aaai2027.sty sets \bibliographystyle{aaai2027} automatically when natbib is
+% loaded; per the AuthorKit instructions, no explicit \bibliographystyle here.
+\bibliography{shared/refs}
+
+% Appendices: one column, numbered A-K with numbered subsections, and the
+% S-numbering for appendix figures, tables, definitions and the algorithm.
+\onecolumn
+\raggedbottom
+\appendix
+\setcounter{secnumdepth}{3}
+% The AAAI style uses the subparagraph counter for subsubsections.
+\renewcommand{\thesubparagraph}{\thesubsection.\arabic{subparagraph}}
+\setcounter{figure}{0}\renewcommand{\thefigure}{S\arabic{figure}}
+\setcounter{table}{0}\renewcommand{\thetable}{S\arabic{table}}
+\setcounter{algorithm}{0}\renewcommand{\thealgorithm}{S\arabic{algorithm}}
+\setcounter{definition}{0}\renewcommand{\thedefinition}{S\arabic{definition}}
+\include{appendices}
+
+\end{document}

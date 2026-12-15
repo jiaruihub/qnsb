@@ -1,0 +1,113 @@
+\section{Lower-Bound Proofs}\label{app:lb}
+
+\subsection{The common-support reward family}\label{app:lb-family}
+In every lower-bound instance, each arm keeps the same set of possible rewards. Changing an arm's mean changes the probabilities of these rewards, so observing a reward value alone cannot identify the environment with certainty. We use this family to derive the oracle distance bound in Lemma~\ref{lem:com}.
+
+\begin{definition}[Per-arm common-support family]\label{def:family}
+For an arm $k$ with $\sigma_k>0$, rewards take the two values $v^{(k)}_\pm=\tfrac12\pm\sigma_k$, with $\Pr[v^{(k)}_+]=p_k(\mu)=\tfrac12+\tfrac{\mu-1/2}{2\sigma_k}$ for target mean $\mu$. Whenever $|\mu-\tfrac12|\le\sigma_k/2$ this is a valid distribution with mean $\mu$, weight $p_k\in[\tfrac14,\tfrac34]$, and variance $4\sigma_k^2p_k(1-p_k)\le\sigma_k^2$. The support does not depend on $\mu$: only the amplitude weight moves. Arms with $\sigma_k=0$ are pinned at mean $\tfrac12$ and are never used as needles.
+
+To specify the full reward oracle, let the distinguished initialization state $|0\rangle$ and the two value states $|v^{(k)}_-\rangle,|v^{(k)}_+\rangle$ be orthonormal, and set
+\[
+|\phi_{k,\mu}\rangle
+=\sqrt{1-p_k(\mu)}\,|v^{(k)}_-\rangle+\sqrt{p_k(\mu)}\,|v^{(k)}_+\rangle.
+\]
+On their ambient register define the canonical Givens completion
+\[
+\mathcal O_{k,\mu}
+=I-|0\rangle\langle0|-|\phi_{k,\mu}\rangle\langle\phi_{k,\mu}|
+{}+|\phi_{k,\mu}\rangle\langle0|-|0\rangle\langle\phi_{k,\mu}|.
+\]
+This unitary maps $|0\rangle$ to $|\phi_{k,\mu}\rangle$, maps $|\phi_{k,\mu}\rangle$ to $-|0\rangle$, and is the identity on their joint orthogonal complement.
+\end{definition}
+
+We need to bound the effect of changing the mean on any state the learner might query. First compare the two states that the oracles prepare. If $p=p_k(\mu)$ and $q=p_k(\mu')$, then for $p,q\in[\tfrac14,\tfrac34]$ the mean-value theorem gives
+\[
+\big\||\phi_{k,\mu}\rangle-|\phi_{k,\mu'}\rangle\big\|_2
+\le2|p-q|\le\frac{|\mu-\mu'|}{\sigma_k}.
+\]
+Subtracting the two Givens completions leaves a difference of rank-one projectors and two rank-one cross terms. Bounding each by the distance between the prepared states gives
+\[
+\|\mathcal O_{k,\mu}-\mathcal O_{k,\mu'}\|_\op
+\le3\big\||\phi_{k,\mu}\rangle-|\phi_{k,\mu'}\rangle\big\|_2
+\le C_{\rm rot}\frac{|\mu-\mu'|}{\sigma_k}
+\]
+with $C_{\rm rot}=3$. This proves Proposition~\ref{prop:family}, since every mean path in the family satisfies Assumption~\ref{ass:oracle-smooth} with $L_{\mathcal O}=3$. For a mean shift of at most $\varepsilon$, the largest possible oracle distance is $\eta_k(\varepsilon):=\max\{\|\mathcal O_{k,\mu}-\mathcal O_{k,\mu'}\|_\op:|\mu-\mu'|\le\varepsilon\}$. The bound $\eta_k(\varepsilon)\le C_{\rm rot}\varepsilon/\sigma_k$ gives the factor $6\varepsilon/\sigma_k$ in Lemma~\ref{lem:com}. The same bound holds for inverse calls because $\|U^\dagger-V^\dagger\|_\op=\|U-V\|_\op$. For controlled calls, adding an identity block leaves the operator norm of the difference unchanged.
+
+In each construction below, the gap satisfies $\varepsilon\le\bar\sigma/4<\sigma_j/2$ for every arm whose mean changes. The resulting means therefore stay in the permitted range.
+
+\subsection{Access model and change of measure for the lower bound (Lemma~\ref{lem:com})}\label{app:lb-com}
+Our algorithms use per-arm access (Definition~\ref{def:oracle}). The lower bound also covers learners that retain quantum memory when they switch arms. We define this larger class before proving Lemma~\ref{lem:com}.
+
+\begin{definition}[Learners that query one arm at a time]\label{def:one-arm}
+A learner holds a classical record and a quantum workspace. The record contains its random seed and the outcome of every measurement it has made so far. The workspace is a quantum register of any finite dimension, which starts in a fixed state that is the same in every environment. At each query-round $t\in[T]$ the learner makes exactly one oracle call. As a function of its current record, it chooses the arm $a_t\in[K]$ that the call addresses and the type of the call: $\mathcal O_{a_t,t}$, its inverse, or either of these controlled on a qubit of the workspace. It applies that call to registers of the workspace. Between calls it may apply any unitary to the workspace that does not depend on the environment (it may depend on the record), and it may measure any part of the workspace; each outcome is appended to the record. Round $t$ is charged the regret $\mu_t^\star-\mu_{a_t,t}$ of the arm the call addresses, as in~\eqref{eq:regret}.
+\end{definition}
+
+The learner's quantum memory consists of the registers it has yet to measure. Under Definition~\ref{def:one-arm}, the learner may keep these registers for as many rounds as it wishes, even as it switches arms or measures other registers. Its memory may remain entangled with outputs of earlier calls. The learner may even postpone all measurements until the end of the horizon.
+
+A segment consists of the query-rounds between two consecutive measurements. The learner receives no new classical information during a segment. Thus its record at the start determines which arm to query and which type of call to make at every round in that segment. These calls may address several arms.
+
+The restriction concerns how the learner chooses an arm. It must use its classical record to make that choice. For example, a query to $\sum_a|a\rangle\langle a|\otimes\mathcal O_{a,t}$ with the arm register in superposition falls outside this class. Appendix~\ref{app:coherent} discusses this stronger form of access.
+
+Per-arm access is a special case. Under Definition~\ref{def:oracle}, each stage queries a single arm and ends with a measurement. The learner carries no quantum state into the next stage, so it retains no quantum memory when switching arms. Lemma~\ref{lem:com} and Theorem~\ref{thm:mab-lb} therefore cover our algorithms.
+
+To prove Lemma~\ref{lem:com}, we use the unhalved trace norm $\|A\|_{\tr}=\Tr\sqrt{A^\dagger A}$. Consider any interval of at most $H$ query-rounds. The learner may start this interval in any classical--quantum state shared by the two environments. If an endpoint falls inside a segment, we split the segment there for the analysis without taking an extra measurement. Each nonempty segment contains at least one call. We can therefore fix an upper bound $P$ on the number of segments and pad shorter sequences with identity operations that use no calls.
+
+Segment $p$ runs from the $(p-1)$st to the $p$th measurement. Its length $L_p$ and the arm $a_{p,s}$ addressed by each call $s\le L_p$ depend only on the initial record $R_{p-1}$. This is enough even if the learner switches arms and retains quantum memory within a segment. After $p$ segments in environment $\nu$, the state is $\rho_p^{\nu}=\sum_r\Pr_{\nu}(R_p=r)|r\rangle\langle r|\otimes\omega_r^{\nu}$. It is block-diagonal in the record, with $\omega_r^{\nu}$ the quantum state conditional on record $r$. The same representation holds under $\nu'$. Let $\Phi_p^{\nu}$ denote the channel for segment $p$ in environment $\nu$. On each branch it applies the unitary $V_r^{\nu}=W_{L_p(r)}\mathcal O^{\nu}_{a_{p,L_p(r)}(r),t_{L_p(r)}}\cdots W_1\mathcal O^{\nu}_{a_{p,1}(r),t_1}W_0$ with input-independent $W_i$, followed by a fixed measurement $M_p$. Define $\Phi_p^{\nu'}$ in the same way. The triangle inequality gives
+\[
+\|\rho_p^{\nu}-\rho_p^{\nu'}\|_{\tr}\le
+\underbrace{\|\Phi_p^{\nu}(\rho_{p-1}^{\nu})-\Phi_p^{\nu}(\rho_{p-1}^{\nu'})\|_{\tr}}_{\le\|\rho_{p-1}^{\nu}-\rho_{p-1}^{\nu'}\|_{\tr}\ (\Phi_p^{\nu}\ \mathrm{CPTP})}
++\;\|\Phi_p^{\nu}(\rho_{p-1}^{\nu'})-\Phi_p^{\nu'}(\rho_{p-1}^{\nu'})\|_{\tr}.
+\]
+The first term measures how much of the difference from earlier segments remains. The second measures the effect of applying the two channels to the same input. Conditioning on the classical record to compare $\nu$ and $\nu'$ gives
+\[
+\|\Phi_p^{\nu}(\rho_{p-1}^{\nu'})-\Phi_p^{\nu'}(\rho_{p-1}^{\nu'})\|_{\tr}\;\le\;\sum_r\Pr\nolimits_{\nu'}(R_{p-1}=r)\,\|\Phi_{p,r}^{\nu}(\omega_r^{\nu'})-\Phi_{p,r}^{\nu'}(\omega_r^{\nu'})\|_{\tr}.
+\]
+On each branch $r$ the schedule fixes the arm for every call. The unitaries $V_r^{\nu}$ and $V_r^{\nu'}$ therefore differ only at calls to arm $k$. Replacing one factor at a time and using unitary invariance of the operator norm gives
+\[
+\big\|V_r^{\nu}-V_r^{\nu'}\big\|_\op
+\;\le\;\sum_{s=1}^{L_p(r)}\big\|\mathcal O^{\nu}_{a_{p,s}(r),t_s}-\mathcal O^{\nu'}_{a_{p,s}(r),t_s}\big\|_\op
+\;\le\;n_k(p,r)\,\eta_k(\varepsilon),
+\]
+where $n_k(p,r)$ counts the calls in segment $p$ to arm $k$. Terms with $a_{p,s}(r)\ne k$ vanish because $\nu$ and $\nu'$ use identical oracles for all arms other than $k$ at every round. Measurement cannot increase trace distance, and $\|V\omega V^\dagger-W\omega W^\dagger\|_{\tr}\le2\|V-W\|_\op$ for every state $\omega$. Thus the second term is at most $2\eta_k(\varepsilon)\,\E_{\nu'}[n_k(p)]$. Summing over $p$ and using $\rho_0^{\nu}=\rho_0^{\nu'}$ gives $\|\rho_P^{\nu}-\rho_P^{\nu'}\|_{\tr}\le2\eta_k(\varepsilon)\,\E_{\nu'}[N_k]\le(6\varepsilon/\sigma_k)\,\E_{\nu'}[N_k]$. The final states are denoted by $\rho^{\nu}$ and $\rho^{\nu'}$ in Lemma~\ref{lem:com}. The last inequality uses $\eta_k(\varepsilon)\le3\varepsilon/\sigma_k$ (Appendix~\ref{app:lb-family}).
+
+Each branch satisfies $\sum_p n_k(p)=N_k$. Even if the learner switches arms several times before measuring, the bound counts only its calls to arm $k$. This counting argument relies on the classical record specifying one arm per call. If the learner instead queries $\sum_a|a\rangle\langle a|\otimes\mathcal O_{a,t}$ with the arm index in superposition, the difference between $\nu$ and $\nu'$ can persist on a branch that queries several arms at once. Appendix~\ref{app:coherent} considers this case. Throughout the proof we required only that the two input states agree. This allows the learner to start the interval with a workspace entangled with earlier outputs.
+\hfill$\square$
+
+\subsection{Location needle (Lemma~\ref{lem:perbatch})}\label{app:lb-location}
+In the null environment $\nu_0$, all arms have mean $\tfrac12$. Environment $\nu_j$ places the needle on arm $j\in G$. Write $n_j=\E_{\nu_0}[N_j]$, where $N_j$ counts the batch's queries to arm $j$. The learner may query arms outside $G$, but these queries use up rounds without revealing the needle's location, since their means stay at $\tfrac12$ in every environment. In particular, $\sum_{j\in G}n_j\le H$. The learner can record $N_j$ in a classical counter without changing its behavior. We can therefore compare the expectation of $N_j$ across environments as an observable with values in $[0,H]$. Environments $\nu_0$ and $\nu_j$ differ only in the mean of arm $j$, by $\varepsilon\le\sigma_j/2$. Applying Lemma~\ref{lem:com} with $\eta_j(\varepsilon)\le C_{\rm rot}\varepsilon/\sigma_j$ gives
+\[
+\E_{\nu_j}[N_j]\;\le\;n_j+H\,\|\rho_P^{\nu_0}-\rho_P^{\nu_j}\|_{\tr}
+\;\le\;n_j\big(1+2C_{\rm rot}H\varepsilon/\sigma_j\big)
+\;\le\;n_j\big(1+4C_{\rm rot}H\varepsilon/\bar\sigma\big),
+\]
+using $\sigma_j>\bar\sigma/2$ in the last step. Under $\nu_j$ the unique best arm is $j$ and its gap over every other arm is $\varepsilon$. The expected regret in the batch is therefore at least $\varepsilon(H-\E_{\nu_j}[N_j])$. Call the position $j$ resolved if $\E_{\nu_j}[N_j]>H/2$. At an unresolved position the expected regret is $\ge\varepsilon H/2$. Each resolved position requires $n_j>\tfrac{H/2}{1+4C_{\rm rot}H\varepsilon/\bar\sigma}$, so the query budget limits the number of resolved positions to at most
+\[
+2\big(1+4C_{\rm rot}H\varepsilon/\bar\sigma\big)
+\;\le\;2+8C_{\rm rot}\,\frac{S_G}{c_0\bar\sigma}
+\;\le\;2+\frac{8C_{\rm rot}}{c_0}\,K_G\;\le\;\frac{K_G}{2},
+\]
+where the middle steps use $H\varepsilon\le S_G/c_0$ and $S_G\le K_G\bar\sigma$. The last inequality follows from $K_G\ge8$ and $c_0\ge32C_{\rm rot}$, which give $2\le K_G/4$ and $8C_{\rm rot}K_G/c_0\le K_G/4$. Thus at least half the positions remain unresolved. For a uniformly placed needle, the expected regret in the batch is $\ge\tfrac12\cdot\tfrac{\varepsilon H}{2}=\varepsilon H/4$.
+\hfill$\square$
+
+\subsection{Sign needle (Lemma~\ref{lem:sign})}\label{app:lb-sign}
+Write $\nu_\pm$ for the two environments with $\mu_{k_0}=\tfrac12\pm\varepsilon$ and every other arm fixed at $\tfrac12$. Let $N:=\E_{\nu_-}[N_{k_0}]$ and $N':=\E_{\nu_+}[N_{k_0}]$. Queries to arms other than $k_0$ reveal nothing about the sign. Since $\nu_+$ and $\nu_-$ differ only at arm $k_0$, by $2\varepsilon\le\sigma_{k_0}/2$, Lemma~\ref{lem:com} gives $\|\rho_P^{\nu_+}-\rho_P^{\nu_-}\|_{\tr} \le4C_{\rm rot}(\varepsilon/\sigma_{k_0})N$. Under $\nu_-$ every fixed arm is optimal and each play of $k_0$ costs $\varepsilon$, so $R_-\ge\varepsilon N$. Under $\nu_+$ the best arm is $k_0$ and each play of a fixed arm costs $\varepsilon$, so $R_+\ge\varepsilon(H-N')$. If $N\ge H/4$, then $R_-\ge\varepsilon H/4$. Otherwise $N<H/4$, and the constraint $\varepsilon H\le\sigma_{k_0}/c_0$ with $c_0\ge8C_{\rm rot}$ gives $\|\rho_P^{\nu_+}-\rho_P^{\nu_-}\|_{\tr} \le C_{\rm rot}\varepsilon H/\sigma_{k_0}\le\tfrac18$. Applying this bound to the query count $N_{k_0}$ yields $N'\le N+H/8<3H/8$, so $R_+\ge\tfrac58\varepsilon H$. In either case $\tfrac12(R_++R_-)\ge\varepsilon H/8$. Thus the learner must either incur regret by querying $k_0$ often under $\nu_-$ or have too little information to distinguish the signs reliably.
+\hfill$\square$
+
+\subsection{MAB lower bound (Theorem~\ref{thm:mab-lb})}\label{app:lb-theorem}
+Theorem~\ref{thm:mab-lb} gives a bound for $\sigma_k=\tfrac12$ and an $\Omtil$ bound for general deviation profiles. Both statements follow from a bound for groups of arms with comparable deviations. For a deviation profile with $\sigma_{\max}:=\max_k\sigma_k>0$ and $K\ge2$, group the arms satisfying $\sigma_k\ge\sigma_{\max}/K^2$ into dyadic intervals by deviation. For each group $G$ write $S_G=\sum_{k\in G}\sigma_k$ and $\bar\sigma_G=\max_{k\in G}\sigma_k$. (i) For every such $G$ and every $V_T\in[c_1S_G/T,\,c_2\bar\sigma_G^2T/S_G]$, any learner that queries one arm at a time satisfies $\sup R(T)\ge c\sqrt{S_GV_TT}$. We take the supremum over environments in the family of Proposition~\ref{prop:family} with variation at most $V_T$. (ii) Consequently $\sup R(T)=\Omtil(\sqrt{\snorm1V_TT})$ for $V_T\in[c_1\snorm1/T,\,c_2\bar\sigma_{G^\star}^2T/S_{G^\star}]$, where $G^\star$ maximizes $S_G$. When $\sigma_k=\tfrac12$ for every $k$, all arms belong to a single group with $S_G=K/2$ and $\bar\sigma_G=\tfrac12$. Thus (i) gives Theorem~\ref{thm:mab-lb}'s bound $c\sqrt{KV_TT}$ on $[c_1K/T,c_2T/K]$ after adjusting the absolute constants.
+
+We first prove (i) for a fixed group $G$. Write $\bar\sigma=\bar\sigma_G=\max_{k\in G}\sigma_k$, so $S_G\in(K_G\bar\sigma/2,\,K_G\bar\sigma]$. If $K_G\ge8$, place a location needle in $G$. If $K_G<8$, use a sign needle on the arm of $G$ with the largest deviation, which is $>\bar\sigma/2$. In the latter case $S_G\le8\bar\sigma$, so the constraints $\varepsilon\le S_G/(c_0'H)$ and $\varepsilon\le\sigma_{k_0}/(c_0H)$ agree up to an absolute constant. Lemma~\ref{lem:perbatch} or~\ref{lem:sign} thus gives expected regret $\ge\varepsilon H/8$ in a batch whenever $\varepsilon\le S_G/(c_0''H)$ and $\varepsilon\le\bar\sigma/8$. We draw a fresh needle independently at each batch boundary. Conditional on the past classical record and earlier needle draws, all choices of the new needle leave the learner with the same initial quantum state. Because Lemma~\ref{lem:com} allows any common initial state, Lemma~\ref{lem:perbatch} or~\ref{lem:sign} still applies even when a batch begins or ends inside a segment. Consider the $m=\lfloor T/H\rfloor$ complete batches and ignore any remaining rounds. By increasing the constant at the lower end of the variation range, we can choose the integer batch length $H$ so that $H\le T/2$ and hence $mH\ge T/2$. Summing over batches gives $R(T)\ge m\varepsilon H/8\ge\varepsilon T/16$ provided that $\varepsilon\le S_G/(c_0''H)$, the variation budget condition $2\varepsilon T/H\le V_T$ holds on every path, and $\varepsilon\le\bar\sigma/8$. We balance the first two constraints. The choice
+\[
+H^\star\asymp\sqrt{\tfrac{S_GT}{V_T}},\qquad \varepsilon^\star\asymp\sqrt{\tfrac{S_GV_T}{T}},
+\qquad\text{gives}\qquad
+R(T)\;\ge\;\varepsilon^\star T/16\;\asymp\;\sqrt{S_G\,V_T\,T}.
+\]
+Specifically, choose an integer $H$ within an absolute factor of $H^\star$ and set $\varepsilon=c_\varepsilon\sqrt{S_GV_T/T}$. Choose $c_\varepsilon>0$ small enough to ensure both $\varepsilon\le S_G/(c_0''H)$ and $2\varepsilon T/H\le V_T$. Increasing $c_1$ ensures $H\le T/2$ at the lower endpoint. Decreasing $c_2$ ensures $H\ge1$ and $\varepsilon\le\bar\sigma/8$ at the upper endpoint. These conditions then hold throughout $V_T\in[c_1S_G/T,\,c_2\bar\sigma^2T/S_G]$. The tighter upper limit is $c_2\bar\sigma^2T/S_G$ because $S_G\ge\bar\sigma$ implies $\bar\sigma^2/S_G\le S_G$. At a batch boundary the location needle changes each mean by at most $\varepsilon$, and the sign needle changes the chosen arm's mean by at most $2\varepsilon$. Thus every sequence of draws satisfies $2\varepsilon(m-1)\le2\varepsilon T/H\le V_T$. Each sequence specifies a deterministic admissible environment. Since the expected regret averaged over sequences meets the displayed lower bound, at least one deterministic environment meets it as well.
+
+To prove (ii), first observe that excluding arms with $\sigma_k<\sigma_{\max}/K^2$ removes at most $K\cdot\sigma_{\max}/K^2\le\snorm1/K$ of $\snorm1$. Group the remaining arms by deviation. Specifically, let $G_i=\{k:\sigma_k\in(2^{-i-1}\sigma_{\max},2^{-i}\sigma_{\max}]\}$, $i=0,1,\ldots$. At most $\Gamma\le2\log_2K+1$ groups are nonempty, so $\max_GS_G\ge(1-\tfrac1K)\snorm1/\Gamma\ge\snorm1/(6\log_2K)$ for $K\ge2$. We can apply (i) to a maximizing group $G^\star$ throughout $V_T\in[c_1\snorm1/T,\,c_2\bar\sigma_{G^\star}^2T/S_{G^\star}]$ because $S_{G^\star}\le\snorm1$. This gives
+\[
+\sup R(T)\;\ge\;c\sqrt{S_{G^\star}V_TT}\;\ge\;c\sqrt{\frac{\snorm1}{6\log_2K}\,V_TT}
+\;=\;\Omtil\big(\sqrt{\snorm1V_TT}\big).
+\]
+For comparable deviations the retained arms occupy only $O(1)$ groups and the $\log$ factor disappears. For $K<8$, a sign needle on the arm with the largest deviation already gives $\Omega(\sqrt{\sigma_{\max}V_TT})=\Omega(\sqrt{\snorm1V_TT})$, since $\snorm1\le K\sigma_{\max}=O(\sigma_{\max})$.
+\hfill$\square$

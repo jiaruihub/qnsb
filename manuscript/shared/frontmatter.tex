@@ -1,0 +1,20 @@
+% Title and name card, shared by both versions (before \begin{document}).
+\title{Non-Stationary Quantum Bandits under a Variation Budget}
+% Name card: one column per author with name, department, university and
+% email. \makebox and \parbox only place the columns; the fonts and sizes are
+% the style's own. Author names and order as registered on OpenReview (cannot
+% change). Contact author: Jiarui Hu.
+% Fallback (option B): \author{Jiarui Hu, Sourav Chakraborty, Lijun Chen} and
+% one affiliations block with the department line and the three addresses.
+\newcommand{\authorcolumn}[1]{\makebox[0.31\textwidth]{#1}}
+\newcommand{\affiliationcolumn}[1]{\parbox[t]{0.31\textwidth}{\centering #1}}
+\author{%
+    \authorcolumn{Jiarui Hu}%
+    \authorcolumn{Sourav Chakraborty}%
+    \authorcolumn{Lijun Chen}%
+}
+\affiliations{%
+    \affiliationcolumn{Department of Computer Science\\University of Colorado Boulder\\hubery.hu@colorado.edu}%
+    \affiliationcolumn{Department of Computer Science\\University of Colorado Boulder\\sourav.chakraborty@colorado.edu}%
+    \affiliationcolumn{Department of Computer Science\\University of Colorado Boulder\\lijun.chen@colorado.edu}%
+}

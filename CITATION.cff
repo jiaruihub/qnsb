@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use these experiments, please cite the accompanying paper."
+title: "Non-Stationary Quantum Bandits under a Variation Budget"
+type: software
+version: "1.0.0"
+authors:
+  - family-names: Hu
+    given-names: Jiarui
+  - family-names: Chakraborty
+    given-names: Sourav
+  - family-names: Chen
+    given-names: Lijun
+repository-code: "https://github.com/jiaruihub/qnsb"
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "Non-Stationary Quantum Bandits under a Variation Budget"
+  authors:
+    - family-names: Hu
+      given-names: Jiarui
+    - family-names: Chakraborty
+      given-names: Sourav
+    - family-names: Chen
+      given-names: Lijun
+  collection-title: "Proceedings of the AAAI Conference on Artificial Intelligence"
+  year: 2027

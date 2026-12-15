@@ -1,0 +1,43 @@
+% Packages, theorem environments and macros shared by full.tex and
+% camera-ready.tex. The AAAI kit lines stay at the top of each main file.
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\newcommand{\Real}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\polylog}{\mathrm{polylog}}
+\newcommand{\Otil}{\widetilde{O}}
+\newcommand{\Thetil}{\widetilde{\Theta}}
+\newcommand{\Omtil}{\widetilde{\Omega}}
+\newcommand{\snorm}[1]{\lVert\sigma\rVert_{#1}}
+\newcommand{\qmass}{Q_\sigma}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Vpath}{\mathcal{V}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+% Used in the appendix (unhalved trace norm).
+\newcommand{\tr}{\mathrm{tr}}
+
+% Version switch: true in full.tex (arXiv), false in camera-ready.tex (AAAI).
+% Text only for the extended version:  \iffullversion ... \fi
+% Text only for the camera-ready:       \iffullversion\else ... \fi
+\newif\iffullversion
+
+% Notes to co-authors, removed before upload: \sourav{...}. Shown in blue in
+% full.pdf and hidden in camera-ready.pdf, so its page count stays accurate.
+% make arxiv and make aaai refuse to package while any note is left.
+\newcommand{\sourav}[1]{\iffullversion{\color{blue}[Sourav: #1]}\else\ignorespaces\fi}

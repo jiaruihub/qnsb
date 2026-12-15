@@ -1,0 +1,6 @@
+# Preserve the original CSV writer's line endings and the author kit.
+*.csv -text whitespace=cr-at-eol
+*.bst -text
+*.sty -text
+*.pdf binary
+*.png binary

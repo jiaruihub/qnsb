@@ -1,0 +1,36 @@
+% Colors match Figure 1 (quantum relearning, drift cost).
+\definecolor{cwq}{RGB}{37,125,224}
+\definecolor{cwd}{RGB}{176,76,138}
+\begin{tikzpicture}[
+    x=0.98cm,
+    y=0.82cm,
+    >=Latex,
+    every node/.style={font=\scriptsize},
+]
+\draw[->,black!65,line width=0.5pt] (0.42,0.55) -- (7.85,0.55)
+  node[below left=1pt] {$w$};
+\draw[->,black!65,line width=0.5pt] (0.42,0.58) -- (0.42,2.53)
+  node[above right=-1pt] {regret};
+
+\draw[cwq,dashed,line width=0.9pt]
+  plot[smooth] coordinates {(0.72,2.30) (1.40,1.93) (2.18,1.60) (3.05,1.33)
+                            (4.00,1.14) (5.02,1.00) (6.20,0.89) (7.55,0.82)};
+\draw[cwd,dashed,line width=0.9pt]
+  plot[smooth] coordinates {(0.72,0.78) (1.40,0.88) (2.18,1.01) (3.05,1.17)
+                            (4.00,1.35) (5.02,1.56) (6.20,1.83) (7.55,2.19)};
+\draw[black,line width=1pt]
+  plot[smooth] coordinates {(0.72,2.40) (1.40,2.06) (2.18,1.79) (3.05,1.62)
+                            (4.00,1.56) (5.02,1.63) (6.20,1.86) (7.55,2.24)};
+
+\draw[black!55,dotted,line width=0.6pt] (4.00,0.55) -- (4.00,1.56);
+\fill[black] (4.00,1.56) circle (1.15pt);
+\node[anchor=south west,text=cwq] at (0.85,2.16)
+  {$TQ_\sigma/w$ (relearning)};
+\node[anchor=south east,text=cwd] at (7.53,2.15)
+  {$V_Tw$ (drift)};
+\node[anchor=west,fill=white,inner sep=0.8pt] at (5.15,1.95) {total};
+\node[below=2pt] at (4.00,0.55)
+  {$w^\star\asymp\sqrt{Q_\sigma T/V_T}$};
+\node[anchor=north west,text=black!60] at (0.68,0.15) {too short};
+\node[anchor=north east,text=black!60] at (7.62,0.15) {too long};
+\end{tikzpicture}

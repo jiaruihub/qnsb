@@ -1,0 +1,35 @@
+\section{Proof of the Hard-Restart Reduction (Proposition~\ref{prop:template})}\label{app:reduction}
+We bound regret in each of the $m=\lceil T/w\rceil$ blocks and then sum over blocks. The last block may be shorter than $w$, so we take $R_{\mathrm{stat}}(w)$ to be the largest stationary regret bound over all block lengths $h\le w$.
+
+Fix a block $\mathcal B=\{b,\dots,e\}$ with $|\mathcal B|\le w$. Let $k_{\mathcal B}^\star\in\argmax_k\mu_{k,b}$ be an arm with the highest mean at the start of the block. Using this arm as a fixed reference, we can write the regret at each round as
+\[
+\mu_t^\star-\mu_{a_t,t}
+=\underbrace{\big(\mu_t^\star-\mu_{k_{\mathcal B}^\star,t}\big)}_{\text{drift within }\mathcal B}
++\underbrace{\big(\mu_{k_{\mathcal B}^\star,t}-\mu_{a_t,t}\big)}_{\text{regret vs.\ fixed }k_{\mathcal B}^\star}.
+\]
+To bound the first term, note that $\mu_t^\star$ and $\mu_{k_{\mathcal B}^\star,t}$ each change from their values at round $b$ by at most the variation in $\mathcal B$ up to round $t$. Since $\mu_{b}^\star=\mu_{k_{\mathcal B}^\star,b}$, we have
+\[
+\mu_t^\star-\mu_{k_{\mathcal B}^\star,t}\;\le\;2\sum_{s=b}^{t-1}\max_k|\mu_{k,s+1}-\mu_{k,s}|\;\le\;2\,\Vpath(\mathcal B),
+\qquad\text{hence}\qquad
+\sum_{t\in\mathcal B}\big(\mu_t^\star-\mu_{k_{\mathcal B}^\star,t}\big)\;\le\;2w\,\Vpath(\mathcal B),
+\]
+regardless of how the means change within $\mathcal B$ subject to $\Vpath(\mathcal B)$. Summing the second term over the block and taking expectations gives the regret against the fixed arm, $R_{\mathcal B}^{\mathrm{fix}} =\E[\sum_{t\in\mathcal B}(\mu_{k_{\mathcal B}^\star,t}-\mu_{a_t,t})]$. Equation~\eqref{eq:robust} accounts separately for the effect of drift on the subroutine's estimates.
+
+Summing over the $m$ disjoint blocks gives~\eqref{eq:decomp} for any distribution of the variation across blocks. Applying the robustness bound~\eqref{eq:robust} and using $\sum_{\mathcal B}\Vpath(\mathcal B)\le V_T$ gives
+\[
+\begin{aligned}
+R(T)
+&\;\le\;\sum_{\mathcal B}\big(R_{\mathrm{stat}}(w)+(\kappa(w)+2)\,w\,\Vpath(\mathcal B)\big)\\
+&\;=\;\left\lceil\frac{T}{w}\right\rceil R_{\mathrm{stat}}(w)
+ +(\kappa(w)+2)\,w\!\sum_{\mathcal B}\Vpath(\mathcal B)\\
+&\;\le\;\left(\frac{T}{w}+1\right)R_{\mathrm{stat}}(w)+(\kappa(w)+2)\,V_T w,
+\end{aligned}
+\]
+as claimed. We need no bound on the change in any one round. A block with larger $\Vpath(\mathcal B)$ contributes a proportionally larger term $\kappa(w)w\,\Vpath(\mathcal B)$ to the bound. \hfill$\square$
+
+\begin{figure}[H]
+\centering
+\input{figures/restart_balance}
+\caption{Choosing the window. The cost of relearning decreases as $TQ_\sigma/w$, while the cost of drift increases as $V_Tw$. Balancing the two gives $w^\star\asymp\sqrt{Q_\sigma T/V_T}$ up to logarithmic factors.}
+\label{fig:restart-balance}
+\end{figure}

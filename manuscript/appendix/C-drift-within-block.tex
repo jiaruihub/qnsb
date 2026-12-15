@@ -1,0 +1,58 @@
+\section{Regret under Drift within a Block (Lemma~\ref{lem:robust})}\label{app:robust}
+Write $D:=\Vpath(\mathcal B)$. Lemma~\ref{lem:drift} bounds the estimation error by $\widetilde\varepsilon_r:=\varepsilon_r+D$ at each level with $\varepsilon_r\ge C_0 D$. We call these levels reliable and analyze them first. A union bound over at most $Kr_{\max}$ estimates controls the probability that any estimate at a reliable level violates this bound. On the good event that all these estimates satisfy the bound, we analyze regret against the moving optimum $\mu_t^\star$. This also bounds the regret against the fixed arm in Proposition~\ref{prop:template}.
+
+If the elimination loop never runs, then $w<2C_{\mathrm{flr}}\qmass Lr_{\max}=\Otil(\qmass)$ and the claim follows immediately. If $C_0D>1/2$, no level need be reliable, but the block regret is at most $w<2C_0wD$. We may therefore assume the loop runs and its first level is reliable.
+
+We show that a near-optimal arm remains active at every reliable level and that the algorithm eliminates arms with persistently large gaps once the resolution is comparable to those gaps.
+
+Let $S_r$ be the active set at level $r$ and $t_r$ its first query round. Write $M_r:=\max_{k\in S_r}\mu_{k,t_r}$ for the largest mean in $S_r$ at that round and let $k_r^\star$ attain it. Lemma~\ref{lem:drift} bounds all estimation errors relative to the means at $t_r$, even though the learner estimates different arms at different rounds. If $k_r^\star$ survives, then $k_r^\star\in S_{r+1}$ and $M_{r+1}\ge\mu_{k_r^\star,t_{r+1}}\ge\mu_{k_r^\star,t_r}-D=M_r-D$. Otherwise, let $\hat k_r\in\argmax_{j\in S_r}\widehat\mu_j$. The elimination test always retains the arm $\hat k_r$ with the largest estimate, so $\hat k_r\in S_{r+1}$. Since eliminating $k_r^\star$ requires $\widehat\mu_{\hat k_r}>\widehat\mu_{k_r^\star}+2\varepsilon_r$, the error bounds give
+\[
+\begin{gathered}
+\mu_{\hat k_r,t_r}\;\ge\;\widehat\mu_{\hat k_r}-\widetilde\varepsilon_r
+\;>\;\mu_{k_r^\star,t_r}+2\varepsilon_r-2\widetilde\varepsilon_r
+\;=\;M_r-2D,\\
+\text{whence}\qquad
+M_{r+1}\;\ge\;\mu_{\hat k_r,t_{r+1}}
+\;\ge\;\mu_{\hat k_r,t_r}-D
+\;>\;M_r-3D.
+\end{gathered}
+\]
+In either case $M_{r+1}\ge M_r-3D$ at reliable levels. Since the resolution decreases geometrically, all reliable levels come before any unreliable ones. Starting from $S_1=[K]$ and summing over at most $r_{\max}$ reliable levels gives
+\[
+M_r\ge M_1-3D(r-1)=\mu^\star_{t_1}-3D(r-1).
+\]
+The moving optimum changes by at most $D$ across the block. Thus at each reliable level the active set contains an arm whose gap throughout that level is at most
+\[
+\gamma:=3Dr_{\max}+2D=O(D\log w).
+\]
+
+We next bound the gaps of the surviving arms. Fix an active arm $k$ at a reliable level $r$. The gap of $k_r^\star$ is at most $\gamma$. Writing $\widehat\mu_{\max}:=\max_{j\in S_r}\widehat\mu_j$, we have
+\[
+\widehat\mu_{\max}\ge\widehat\mu_{k_r^\star}
+\ge\mu^\star_{t_r}-\gamma-\widetilde\varepsilon_r,
+\qquad
+\widehat\mu_k\le\mu_{k,t_r}+\widetilde\varepsilon_r.
+\]
+If $\Delta_{k,t_r}:=\mu^\star_{t_r}-\mu_{k,t_r}>4\varepsilon_r+2D+\gamma$, then $\widehat\mu_{\max}-\widehat\mu_k>2\varepsilon_r$ and the algorithm eliminates $k$. For $r>1$, every arm active at level $r$ survived the preceding reliable level, whose resolution was $2\varepsilon_r$. Its gap at $t_{r-1}$ was therefore at most $8\varepsilon_r+2D+\gamma$. By any round of level $r$, that gap can have increased by at most $2D$. At the first level we use $\Delta_{k,t}\le1=2\varepsilon_1$. Thus each query at a reliable level $r$ incurs regret $O(\varepsilon_r+\gamma)$.
+
+Let $\varepsilon_{\min}$ be the resolution of the last reliable level executed. Summing the per-query bound over the $m_{k,r}=\lceil C_{\mathrm{me}}\max\{1,\sigma_k/\varepsilon_r\}L\rceil$ calls for each active arm gives
+\[
+\sum_{r\ \mathrm{reliable}}\sum_{k\in S_r} m_{k,r}\,O(\varepsilon_r+\gamma)
+=O\!\left(
+LK+LKr_{\max}\gamma+Lr_{\max}\snorm1
++\frac{L\snorm1\gamma}{\varepsilon_{\min}}
+\right)
+=\Otil(\qmass)+\Otil(KD),
+\]
+where we used $\sum_r\varepsilon_r\le1$, $\sum_r1/\varepsilon_r\le2/\varepsilon_{\min}$, $\varepsilon_{\min}\ge C_0D$, and $\gamma=O(Dr_{\max})$. Since the loop runs, $\varepsilon_{\mathrm{flr}}\le1/2$ and therefore $w\ge2C_{\mathrm{flr}}\qmass Lr_{\max}\ge K$. We can thus absorb $\Otil(KD)$ into $\Otil(wD)$.
+
+If only one arm remains after a reliable level, the preceding argument shows that its gap stays within $O(\gamma)=\Otil(D)$ for the rest of the block. Committing to it costs $\Otil(wD)$. Otherwise, the algorithm either continues to an unreliable level or stops at the accuracy floor.
+
+If the next level is unreliable, then $\varepsilon_{\min}/2<C_0D$, so $\varepsilon_{\min}<2C_0D$. By the elimination test at the last reliable level, \emph{every} surviving arm has gap $O(\varepsilon_{\min}+\gamma+D)=O(D\log w)$ throughout the block. Later levels can only remove arms. Even if their estimates are unreliable, each subsequent query or commitment round incurs regret $\Otil(D)$, for a total of $\Otil(wD)$. If all levels executed are reliable and the loop stops at the accuracy floor, then $\varepsilon_{\min}<2\varepsilon_{\mathrm{flr}}$ and hence $D<2\varepsilon_{\mathrm{flr}}/C_0$. The same elimination test bounds every survivor's gap by $O(\varepsilon_{\mathrm{flr}}+\gamma)$, so commitment costs $\Otil(\qmass+wD)$.
+
+Combining the query and commitment bounds gives regret $\Otil(\qmass+wD)$ against the moving optimum on the good event. On the complementary event, whose probability is at most $\delta$, regret is at most $w$. Since the moving optimum is at least as good as the fixed arm at every round, we obtain
+\[
+R_{\mathcal B}^{\mathrm{fix}}
+\le\Otil\big(\qmass+w\Vpath(\mathcal B)\big)+\delta w.
+\]
+This is~\eqref{eq:robust} with $R_{\mathrm{stat}}(w)=\Otil(\qmass)+\delta w$ and $\kappa(w)=\polylog(Kw/\delta)$. When $\Vpath(\mathcal B)\le\varepsilon_{\mathrm{flr}}/C_0$, all levels are reliable and the regret on the good event has the stationary order $\Otil(\qmass)$. For larger $\Vpath(\mathcal B)$, the $\Otil(wD)$ term dominates. Summing this term over blocks uses only $\sum_{\mathcal B}\Vpath(\mathcal B)\le V_T$, with no restriction on how much the means change in any one round. Replacing $\Vpath(\mathcal B)$ by the action-induced variation $\Vpath_{\A}(\mathcal B)$ motivates the hypothesis of Theorem~\ref{thm:lin}. A separate argument is needed to verify it for a particular linear-bandit subroutine. \hfill$\square$

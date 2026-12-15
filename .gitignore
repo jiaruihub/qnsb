@@ -1,0 +1,43 @@
+# Python environments, caches and local settings
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+*.nbi
+*.nbc
+.DS_Store
+.env
+.env.*
+/build/
+/dist/
+
+# Private working notes and scheduler output
+/docs/CAMERA_READY_NOTES.md
+/docs/CODE_REVIEW.md
+/docs/SECTION6_STRATEGY.md
+/docs/section6_draft.tex
+/results/alpine_logs/
+*.log
+qnsb-*.out
+
+# Keep the complete *.partial.csv logs in x2h, x4 and x6.
+/results/*_smoke/
+/results/**/*_quick*
+/results/local/
+/figures/*.svg
+/figures/*_quick*
+/figures/fig2_five_panel.*
+/figures/fig2_four_panel.*
+/figures/fig2_scaling_sweeps.*
+/figures/x2h_horizon_main.*
+
+# The published copies are /full.pdf and /manuscript/camera-ready.pdf.
+/manuscript/full.pdf
+/manuscript/*.aux
+/manuscript/*.bbl
+/manuscript/*.blg
+/manuscript/*.fls
+/manuscript/*.fdb_latexmk
+/manuscript/*.out
+/manuscript/*.synctex.gz
+/manuscript/dist/

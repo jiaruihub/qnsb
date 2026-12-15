@@ -1,0 +1,47 @@
+\section{Regret in a Stationary Block (Lemma~\ref{lem:stat-block})}\label{app:stat-block}
+Let $\qmass=K+\snorm1$, $r_{\max}=\lceil\log_2(\max\{2,w/\qmass\})\rceil=O(\log w)$, $L=\log(Kr_{\max}/\delta)$, and $\varepsilon_{\mathrm{flr}}=C_{\mathrm{flr}}\qmass Lr_{\max}/w$, where $C_{\mathrm{flr}}$ is a sufficiently large absolute constant. Estimating the mean of arm $k$ at resolution $\varepsilon_r$ with failure probability at most $\delta_r=\delta/(Kr_{\max})$ takes $m_{k,r}=\lceil C_{\mathrm{me}}\max\{1,\sigma_k/\varepsilon_r\}L\rceil$ queries (Lemma~\ref{lem:check}). If $\varepsilon_{\mathrm{flr}}>1/2$, the loop never runs and the block regret is at most $w<2C_{\mathrm{flr}}\qmass Lr_{\max}=\Otil(\qmass)$. We therefore assume $\varepsilon_{\mathrm{flr}}\le1/2$.
+
+Let $\mathcal E$ be the event that $|\widehat\mu_k-\mu_k|\le\varepsilon_r$ at every level $r$ for every active arm $k$. As we show next, the algorithm makes at most $Kr_{\max}$ estimates, each with failure probability $\le\delta_r$. A union bound gives $\Pr(\mathcal E)\ge1-Kr_{\max}\delta_r=1-\delta$. We first bound regret on $\mathcal E$ and account for failures at the end.
+
+To count the estimates, note that $\varepsilon_{\mathrm{flr}}\le1/2$ implies $w/\qmass\ge2C_{\mathrm{flr}}Lr_{\max}>2$. At each level the algorithm executes, we have
+\[
+2^{-r}=\varepsilon_r\ge\varepsilon_{\mathrm{flr}}
+>\frac{\qmass}{w},
+\]
+where the strict inequality follows from $C_{\mathrm{flr}}Lr_{\max}>1$. Thus $r<\log_2(w/\qmass)\le r_{\max}$, so the algorithm runs at most $r_{\max}$ levels and makes at most $Kr_{\max}$ estimates.
+
+On this event, the algorithm never eliminates an optimal arm. For any optimal arm $k^\star$, we have $\widehat\mu_{k^\star}\ge\mu^\star-\varepsilon_r$. The largest estimate $\widehat\mu_{\max}:=\max_{j\in S}\widehat\mu_j$ satisfies $\widehat\mu_{\max}\le\mu^\star+\varepsilon_r$ because no arm's mean exceeds $\mu^\star$. Thus $\widehat\mu_{k^\star}+\varepsilon_r\ge\mu^\star\ge\widehat\mu_{\max}-\varepsilon_r$, so $k^\star$ survives the elimination test.
+
+Now consider an arm with a large gap $\Delta_k>8\varepsilon_{\mathrm{flr}}$. Let $r_k$ be the first level with $\varepsilon_{r_k}<\Delta_k/4$. The preceding resolution is at least $\Delta_k/4$, so $\varepsilon_{r_k}\ge\Delta_k/8>\varepsilon_{\mathrm{flr}}$. If the arm is still active, this level fits within the block, as shown below. On $\mathcal E$,
+\[
+\widehat\mu_k+\varepsilon_{r_k}\;\le\;\mu_k+2\varepsilon_{r_k}\;=\;\mu^\star-\Delta_k+2\varepsilon_{r_k}\;<\;\mu^\star-2\varepsilon_{r_k}\;\le\;\widehat\mu_{\max}-\varepsilon_{r_k},
+\]
+so the algorithm eliminates $k$ by level $r_k$, where $\varepsilon_{r_k}=\Theta(\Delta_k)$. It queries this arm only at levels $r\le r_k$, for a total of
+\[
+\sum_{s\le r_k}m_{k,s}
+=O\!\left(Lr_k+\frac{\sigma_kL}{\varepsilon_{r_k}}\right)
+=\Otil\!\left(1+\frac{\sigma_k}{\Delta_k}\right),
+\]
+where the variance-dependent terms form a geometric sum dominated by its last term. The unit floor adds one query per level before the confidence factor is applied. Each query incurs regret $\Delta_k$, so arm $k$ contributes $\Otil(\Delta_k+\sigma_k)$. Since $\Delta_k\le1$, summing over the large-gap arms gives $\Otil(K+\snorm1)=\Otil(\qmass)$.
+
+If only one arm remains, it must be optimal, so committing to it incurs no regret. Otherwise let $\varepsilon_R$ be the resolution of the last level executed. Then $\varepsilon_{\mathrm{flr}}\le\varepsilon_R<2\varepsilon_{\mathrm{flr}}$. Every surviving arm passed the elimination test at this level, so on $\mathcal E$,
+\[
+\mu_k+2\varepsilon_R\;\ge\;\widehat\mu_k+\varepsilon_R\;\ge\;\widehat\mu_{\max}-\varepsilon_R\;\ge\;\mu^\star-2\varepsilon_R,
+\qquad\text{i.e.}\qquad \Delta_k\le4\varepsilon_R<8\varepsilon_{\mathrm{flr}}.
+\]
+Committing to any survivor thus costs less than $8\varepsilon_{\mathrm{flr}}$ per round, or $\Otil(\qmass)$ over the block. The same bound applies to queries of arms with $\Delta_k\le8\varepsilon_{\mathrm{flr}}$. There are at most $w$ such queries, each incurring regret at most $8\varepsilon_{\mathrm{flr}}$.
+
+We now check that all levels down to the accuracy floor fit within the block's budget of $w$ queries. Even if all arms remain active, the total number of queries satisfies
+\[
+\sum_{r:\,\varepsilon_r\ge\varepsilon_{\mathrm{flr}}}\sum_k
+\left\lceil C_{\mathrm{me}}\max\{1,\sigma_k/\varepsilon_r\}L\right\rceil
+\le C_q\left(KLr_{\max}+\frac{2\snorm1 L}{\varepsilon_{\mathrm{flr}}}\right)
+\le w,
+\]
+for an absolute constant $C_q$. The geometric sum satisfies $\sum_r1/\varepsilon_r\le2/\varepsilon_{\mathrm{flr}}$. Also, $\varepsilon_{\mathrm{flr}}\le1/2$ implies $w\ge2C_{\mathrm{flr}}\qmass Lr_{\max}$. Substituting the definition of $\varepsilon_{\mathrm{flr}}$ bounds the two terms in parentheses by $w/(2C_{\mathrm{flr}})$ and $2w/C_{\mathrm{flr}}$, respectively, before multiplication by $C_q$. The last inequality therefore holds for $C_{\mathrm{flr}}$ sufficiently large relative to $C_q$. Every level prescribed by Algorithm~\ref{alg:elim} fits within the block, so the check on the remaining rounds never stops refinement early.
+
+Combining the large- and small-gap bounds gives $R_{\mathrm{stat}}(w)\le\qmass\,\polylog(Kw/\delta)$ on $\mathcal E$. The probability that $\mathcal E$ fails is $\le\delta$. In that case bounded rewards give per-round regret $\le1$ and block regret $\le w$. This adds at most $\delta w$ in expectation, so
+\[
+R_{\mathrm{stat}}(w)\;\le\;\qmass\,\polylog(Kw/\delta)+\delta w
+\;=\;\Otil(\qmass)+\delta w. \tag*{$\square$}
+\]

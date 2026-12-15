@@ -1,0 +1,397 @@
+\section{Extended Experimental Details}\label{app:experiments}
+% Let the large floats of this appendix share pages with text; restored before Appendix J.
+\renewcommand{\floatpagefraction}{0.8}
+
+We use two kinds of simulations to answer the questions in Section~\ref{sec:exp}. To study regret over many rounds, we assign a cost to each estimate. To measure the accuracy of a single estimate, we simulate the quantum circuit itself. Appendix~\ref{app:exp-scaling} explains the budget and window sweeps in Figure~\ref{fig:scaling}(a)--(b), the arm sweep and the effect of stopping estimation early. Appendix~\ref{app:exp-window} examines how the choice of window affects regret. Appendix~\ref{app:exp-circuits} describes the circuits in Figure~\ref{fig:scaling}(c), and Appendix~\ref{app:exp-baselines} compares the tuned methods in Figure~\ref{fig:scaling}(d).
+
+In Figure~\ref{fig:scaling}(a), (b) and (d) and in the arm sweep, the two restart algorithms use a model of the accuracy and cost of mean estimation. We call these algorithms the quantum and classical \emph{surrogates}. For arm $k$ and target error $\varepsilon$, the quantum surrogate spends $\lceil\max\{1,\sigma_k/\varepsilon\}\rceil$ rounds per estimate and the classical surrogate spends $\lceil\max\{1,(\sigma_k/\varepsilon)^2\}\rceil$. Both surrogates set the confidence multiplier to $1$. Each estimate fails independently with probability $\delta/(Kr_{\max})$, where $\delta=0.02$.
+
+At each refinement level, the learner halves the target error and re-estimates every active arm. It starts a level only if it can finish all these estimates within the block. It then spends any remaining rounds on the arm with the highest estimated mean. We use the gaps at the start of the block to simulate elimination and compute the learning cost. We compute the cost of changes in the best arm from the full piecewise-linear path. As a check, we also place each query at its actual time and compute the exact regret of the same actions. This gives slopes of $0.579$, $0.332$, $0.611$ and $0.340$, close to the values of $0.583$, $0.334$, $0.631$ and $0.343$ in Table~\ref{tab:scaling}. The separate upper confidence bound (UCB) simulation in Appendix~\ref{app:exp-window} halves the target error but updates only the arm with the highest upper confidence bound. We use this simulation to check the window length. It does not simulate Algorithm~\ref{alg:elim} or the quantum circuit.
+
+All experiments ran on CPUs. We ran the budget, arm and window sweeps on a laptop with a 12-core Apple M4 Pro processor and 24~GB of memory, using macOS~27.2.1, Python 3.12.15, NumPy 2.5.5, Numba 0.68.1, SciPy 1.18.1 and Matplotlib 3.11.2. With these versions, the original seeds reproduce all three sweeps bit for bit. Each laptop experiment took at most $42$ minutes with up to $11$ worker processes.
+
+Two experiments ran on the CU Boulder Alpine cluster, each on a single 64-core node with Python~3.12.16 and the same versions of NumPy, Numba and SciPy. The gate-level simulation (Appendix~\ref{app:exp-gates}) used two 32-core AMD EPYC~7543 processors and took $42.5$ minutes ($44$ core-hours). The horizon sweep (Appendix~\ref{app:exp-horizon}) used one 64-core AMD EPYC~7713 processor and took $1$ hour $44$ minutes ($82$ core-hours).
+
+For the budget, arm and window sweeps, we add offsets for each trial and parameter value to the base seed 20260728. All other experiments use NumPy's \texttt{SeedSequence} to derive seeds from a fixed root, indexed by experiment, grid point and path. The code package includes the environment generators, both estimation cost models, the baselines, the circuit simulators, the plotting scripts and the raw output of every run.
+
+\subsection{Parameter-scaling study}\label{app:exp-scaling}
+
+At $T=10^6$ we vary the budget (Figure~\ref{fig:scaling}(a)), the number of arms (Figure~\ref{fig:arm-sweep}) and the window length (Figure~\ref{fig:scaling}(b)) in separate experiments. The budget sweep fixes $K=8$ and $\sigma_k=0.25$ and uses $V_T\in\{30,60,120,250,500,1000,2000,4000\}$. The arm sweep fixes $V_T=100$ and $\sigma_k=0.25$ and uses $K\in\{4,8,16,32,64,128,256,512\}$. For the window sweep we fix $K=8$ and $\sigma_k=0.25$ and test $w/w^\star\in\{1/8,1/4,1/2,1,2,4,8\}$ at each budget $V_T\in\{30,100,300,1000\}$.
+
+In all three sweeps, two arms take turns as the best arm. The means of arms 0 and 1 follow triangular waves with opposite phases and extremes $\tfrac12\pm A$. All other arms have constant mean $\tfrac12-A/2$, so increasing the number of arms adds only static arms. These instances differ from the two-point family of Proposition~\ref{prop:family}. For each trial and parameter value we draw the amplitude $A$ independently in $[0.22,0.35]$. We choose the period so that the realized variation is within $1.2\%$ of the specified budget after rounding. We seed both the environment and the estimator.
+
+Within each trial the learners see the same environment and differ only in estimation cost and window length. In the budget and arm sweeps, the quantum learner uses $w=2w^\star$. The window sweep places the minimum at $2w^\star$ or $4w^\star$. The classical learner uses the theoretical scale $w_{\mathrm{cl}}\asymp(\snorm{2}T/V_T)^{2/3}$ without tuning its constant. Appendix~\ref{app:exp-baselines} tunes both windows.
+
+At each point we run $120$ trials and plot the median, the empirical $10$th--$90$th percentiles and selected individual runs. For the budget and arm sweeps, we fit a log--log slope to each trial across the full sweep. Table~\ref{tab:scaling} reports the median slope and the $2.5$th--$97.5$th percentiles.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{figures/appendix_arm_sweep}
+\caption{Dynamic regret as the number of arms increases at $T=10^6$, $V_T=100$ and $\sigma_k=0.25$. The quantum learner uses $2w^\star$ and the classical learner uses its theoretical window. Lines show medians over $120$ trials, bands span the $10$th--$90$th percentiles and faint lines show individual runs. The dotted line has slope $\tfrac12$ and passes through the quantum medians.}
+\label{fig:arm-sweep}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+Sweep & Empirical result & Trial interval & Theory (worst case) \\
+\midrule
+$V_T$, quantum & slope $0.583$ & $[0.567,0.594]$ & $1/2$ \\
+$V_T$, classical & slope $0.334$ & $[0.296,0.367]$ & $1/3$ \\
+$K$, quantum & slope $0.631$ & $[0.615,0.645]$ & $1/2$ \\
+$K$, classical & slope $0.343$ & $[0.308,0.380]$ & $1/3$ \\
+window $w$ & minimizer $2$--$4w^\star$ & four budgets & $\Theta(w^\star)$ \\
+\midrule
+$V_T$, quantum, $T=10^9$ & slope $0.507$ & $[0.507,0.509]$ & $1/2$ \\
+$K$, quantum, $T=10^9$ & slope $0.556$ & $[0.553,0.558]$ & $1/2$ \\
+\bottomrule
+\end{tabular}
+\caption{Results of the parameter sweeps at $T=10^6$. The last two rows repeat the quantum sweeps at $T=10^9$ with the failure probability proportional to $1/T$ ($40$ trials, Table~\ref{tab:refinement}). The intervals describe variation across trials. The fitted slopes describe these instances at finite horizons and need not equal the worst-case exponents.}
+\label{tab:scaling}
+\end{table}
+
+The quantum learner has lower median regret across the budget and arm sweeps, though the medians are close at $K=512$. When the failure probability scales as $1/T$, the quantum slopes approach $\tfrac12$ as the horizon grows. At $T=10^9$ they are $0.507$ for the budget sweep and $0.556$ for the arm sweep (Table~\ref{tab:refinement}). Two effects explain the steeper slopes at $T=10^6$. As $V_T$ increases, drift accounts for a growing share of regret, from $8\%$ to $54\%$. As $K$ increases, the average number of refinement levels per block falls from $3.8$ to $2.0$. Holding $T/V_T$ fixed keeps every slope within $0.01$ of its value at $T=10^6$.
+
+The classical slopes reflect the fact that the gaps in this family do not shrink with $T$. Classical regret grows as $(KV_T)^{2/3}T^{1/3}$, with fitted slopes of $0.64$ and $0.68$ at $T=10^9$. For the same reason, the ratio of classical to quantum regret does not grow with $T$. At $V_T=30$ it falls from $4.0$ to $1.7$ between $T=10^6$ and $10^9$. Appendix~\ref{app:exp-horizon} considers a different family in which the gaps shrink with $T$.
+
+To separate the effects of drift and early stopping, we rerun both sweeps with the original seeds (Table~\ref{tab:refinement} and Figure~\ref{fig:refinement}). For each block we record how many levels the learner completes and why it stops. We split regret into three parts. Estimation regret accrues while the learner queries the active arms. Commitment regret accrues after it chooses an arm for the rest of the block. The drift term accounts for changes in the best arm.
+
+The drift term has slopes of $0.99$ in $V_T$ and $0.97$ in $K$. Each change of leader in a block of length $w$ contributes about $(V_T/T)w^2$. With $w\propto\sqrt{\qmass T/V_T}$, the total is about $\qmass V_T/A$, linear in both $V_T$ and $K$. Its ratio to the worst-case bound $wV_T$ is of order $\sqrt{\qmass V_T/T}/A$. At $T=10^6$ this ratio rises from below $0.1$ to about $0.7$ across the budget sweep ($V_T$) and to about $0.9$ across the arm sweep ($K$). At fixed $V_T$ and $K$, the ratio falls as $T$ grows. At the largest budget, the share of regret due to drift falls from $54\%$ at $T=10^6$ to $23\%$, $9\%$ and $3\%$ at $T=10^7$, $10^8$ and $10^9$, respectively.
+
+As $K$ increases, the number of levels per block falls from $3.8$ to $2.0$. The fraction of blocks in which the accuracy floor stops refinement rises from $5\%$ to $100\%$. At $K=512$ the learner commits to the wrong arm in $42\%$ of blocks. Commitment regret has slope $0.95$. The effect is smaller when we vary $V_T$. The number of levels falls from $4.0$ to $3.0$, and commitment accounts for only $3$--$5\%$ of regret. At $T\ge10^8$, about four levels fit in each block across both sweeps.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l cccc}
+\toprule
+& \multicolumn{2}{c}{Budget sweep ($V_T$)} & \multicolumn{2}{c}{Arm sweep ($K$)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Run & quantum & classical & quantum & classical \\
+\midrule
+$T=10^6$ & $0.583$~$[0.567,0.594]$ & $0.334$~$[0.296,0.367]$ & $0.631$~$[0.615,0.645]$ & $0.343$~$[0.308,0.380]$ \\
+ladder ratio $\sqrt2$ & $0.564$~$[0.556,0.575]$ & $0.307$~$[0.267,0.349]$ & $0.592$~$[0.583,0.600]$ & $0.311$~$[0.274,0.346]$ \\
+estimation cost $\times3$ & $0.451$~$[0.444,0.458]$ & $0.208$~$[0.167,0.251]$ & $0.529$~$[0.516,0.541]$ & $0.246$~$[0.205,0.285]$ \\
+\midrule
+$T=10^7$, $V_T\times10$ & $0.578$~$[0.570,0.587]$ & $0.325$~$[0.285,0.361]$ & $0.634$~$[0.624,0.643]$ & $0.344$~$[0.308,0.379]$ \\
+$T=10^8$, $V_T\times100$ & $0.581$~$[0.574,0.589]$ & $0.328$~$[0.292,0.362]$ & $0.629$~$[0.620,0.638]$ & $0.343$~$[0.307,0.379]$ \\
+\midrule
+$T=10^7$, $\delta=0.02$ & $0.524$~$[0.506,0.538]$ & $0.526$~$[0.483,0.562]$ & $0.579$~$[0.567,0.590]$ & $0.560$~$[0.519,0.597]$ \\
+$T=10^8$, $\delta=0.02$ & $0.462$~$[0.439,0.483]$ & $0.601$~$[0.569,0.646]$ & $0.514$~$[0.499,0.532]$ & $0.635$~$[0.601,0.666]$ \\
+$T=10^9$, $\delta=0.02$ & $0.372$~$[0.358,0.405]$ & $0.526$~$[0.497,0.562]$ & $0.438$~$[0.422,0.456]$ & $0.589$~$[0.549,0.630]$ \\
+\midrule
+$T=10^7$, $\delta\propto1/T$ & $0.542$~$[0.534,0.549]$ & $0.534$~$[0.494,0.567]$ & $0.597$~$[0.587,0.604]$ & $0.565$~$[0.525,0.596]$ \\
+$T=10^8$, $\delta\propto1/T$ & $0.517$~$[0.510,0.520]$ & $0.635$~$[0.605,0.685]$ & $0.565$~$[0.560,0.570]$ & $0.661$~$[0.629,0.702]$ \\
+$T=10^9$, $\delta\propto1/T$ & $0.507$~$[0.507,0.509]$ & $0.637$~$[0.606,0.689]$ & $0.556$~$[0.553,0.558]$ & $0.675$~$[0.624,0.723]$ \\
+\bottomrule
+\end{tabular}
+\caption{Fitted slopes for the budget and arm sweeps under two ablations and at longer horizons. We use the original seeds and report the median and $2.5$th--$97.5$th percentiles of the per-trial log--log slopes. We use $120$ trials except at $T=10^9$ with $\delta=0.02$ and throughout the last group of rows, where we use $40$. The second group scales $V_T$ with $T$ so that $T/V_T$ and the windows match those at $T=10^6$. The last two groups fix $\delta=0.02$ or set $\delta=0.02\cdot10^6/T$.}
+\label{tab:refinement}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{figures/x1_refinement}
+\caption{Refinement in the budget and arm sweeps. (a), (b) Contributions of estimation, commitment and drift to mean quantum regret at $T=10^6$. (c) Levels completed per block as the number of arms increases, from $T=10^6$ to $10^9$. (d) Fitted slopes for both learners and sweeps as the horizon grows. Filled markers use $\delta=0.02$ and open markers use $\delta\propto1/T$. We show medians and trial intervals over $120$ trials, or $40$ at $T=10^9$ and for $\delta\propto1/T$. Dotted lines mark $\tfrac13$, $\tfrac12$ and $\tfrac23$.}
+\label{fig:refinement}
+\end{figure}
+
+At long horizons, the choice of failure probability matters. With $\delta=0.02$ per block, as in Figure~\ref{fig:scaling}, the probability of an inaccurate estimate does not decrease with $T$. Commitment regret then grows in proportion to $T$ and varies little with $V_T$ or $K$. As a result, the quantum slopes fall below $\tfrac12$, reaching $0.372$ and $0.438$ at $T=10^9$. Setting $\delta$ to $0.02\cdot10^6/T$ follows the theorem's choice $\delta=1/(2T)$ up to a constant factor. The slopes then approach $\tfrac12$. The slope in $K$ remains slightly higher because estimation regret has slope $0.55$. At $T=10^9$, increasing the number of arms raises the average number of levels from $3.9$ to $4.2$.
+
+Why do the classical slopes approach $\tfrac23$? At $T\ge10^8$, estimation accounts for $98$--$99\%$ of classical regret. The learner completes about four levels per arm, so each restart costs roughly the same number of rounds per arm. Regret is therefore proportional to $KT/w_{\mathrm{cl}}\propto(KV_T)^{2/3}T^{1/3}$. At $T=10^6$, fewer levels fit in each block as we increase the budget (from $3.6$ to $2.0$ levels across $V_T$) or add arms (from $3.5$ to $1.0$ across $K$). Near the end of each sweep, the lower cost per restart offsets the increase in the number of restarts. This brings the measured slope close to $\tfrac13$. Its agreement with the minimax exponent at $T=10^6$ is a finite-horizon effect on this family.
+
+We test this explanation by changing the refinement rule and the cost of estimation separately. With a finer grid of target errors (ratio $\sqrt2$), the share of regret due to commitment at $K=512$ falls from $30\%$ to $5\%$. The quantum slopes fall to $0.564$ and $0.592$. However, regret also rises by $15$--$52\%$ at every point, and the classical slopes fall by about $0.03$. This experiment alone cannot isolate the effect of early stopping.
+
+Tripling the cost of estimation flattens all the slopes. Near the end of each sweep the learner completes only one level and commits to the wrong arm in $56$--$79\%$ of blocks. Regret then approaches that of uniform random play, leaving little room for further increases. These experiments illustrate how the fitted slopes depend on the cost constants and on the range of parameters tested.
+
+\subsection{Coherence-window sweep}\label{app:exp-window}
+
+A learner faces a similar trade-off when choosing how often to restart and how long to spend on one estimate. A short window $w$ forces frequent relearning, while a short estimation run limits precision. A longer window or run gives the mean more time to drift.
+
+Figure~\ref{fig:window-time}(a) varies the restart window of the exploratory UCB surrogate for four budgets $V_T=T^\beta$. We divide each regret curve by its minimum and express window lengths in units of $w^\star=\sqrt{\qmass T/V_T}$. Panel~(b) varies the number of calls used for a single estimate at a fixed drift rate (Appendix~\ref{app:exp-request}). The best windows span $1.9$--$4.7\,w^\star$. For $\beta=0.2$ the best window, $2.3\,w^\star$, is also the longest tested, so a longer window might do better. The optimal number of calls scales as $v^{-0.52}$ for circuits and $v^{-0.67}$ for sampling. At these optima, error still follows the stationary relations $\varepsilon\propto L^{-1}$ and $\varepsilon\propto n^{-1/2}$. Drift limits how long extra queries continue to improve accuracy.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{figures/appendix_window_time}
+\caption{The effect of window length on regret and of query count on estimation error. (a) Regret of the exploratory UCB surrogate as a function of the restart window in units of $w^\star=\sqrt{\qmass T/V_T}$, for $V_T=T^\beta$ ($K=4$, $\sigma=\tfrac12$, $T=10^8$). We plot the median of $4$ runs relative to its minimum, with $10$th--$90$th percentile bands. (b) Worst-case error over starting means as a function of the number of calls at drift rates $v=10^{-4}$, $10^{-6}$ and $10^{-8}$ per call. We compare exact amplitude-estimation circuits using the best vote count with sample means. Large markers indicate the best lengths. Dotted lines through the optima have slopes $-1$ and $-\tfrac12$.}
+\label{fig:window-time}
+\end{figure}
+
+\subsection{Amplitude-estimation circuits}\label{app:exp-circuits}
+
+We call the computation that produces a single estimate a \emph{request}. The first experiment compares a quantum estimate with a sample mean under drift (Figure~\ref{fig:scaling}(c)). The second computes the output distribution of amplitude estimation as the oracle changes. The third compiles the circuits to gates and adds depolarizing noise.
+
+All three experiments use canonical amplitude estimation and two-point rewards $\tfrac12\pm\sigma$ with $\sigma=\tfrac12$. A single run, which we call a \emph{vote}, uses a grid of size $M$ and makes $2M-1$ oracle calls, one per round, followed by an inverse quantum Fourier transform. Each request returns the median of $R$ votes run in succession. We compute the quantum output distributions exactly.
+
+\subsubsection{Accuracy of one request under drift}\label{app:exp-request}
+
+More queries can improve precision, but the mean can change further during a longer request. To measure this trade-off in Figure~\ref{fig:scaling}(c), we increase the mean by $v$ per call, so $\mu_t=\mu_0+vt$. We test $25$ drift rates from $10^{-9}$ to $10^{-3}$ in steps of a quarter decade and $26$ starting means $\mu_0\in\{0.25,0.26,\dots,0.50\}$ in the lower half of the range in Proposition~\ref{prop:family}.
+
+For each starting mean, we compute the $99\%$ quantile of $\max_t|\hat\mu-\mu_t|$ over the rounds of the request. This is the error criterion in Lemma~\ref{lem:drift}. Even an estimate halfway between the first and last means has error $v(L-1)/2$ over $L$ calls. No single estimate can do better. We evaluate each design at its worst starting mean, then select the best quantum and classical designs separately for each drift rate.
+
+The quantum circuits use the qubit ($R_y$) completion with $M=2^m$ for $m=2,\dots,18$ and $R\in\{1,3,\dots,21\}$. A request uses $L=R(2M-1)$ calls. Because the Grover iterates commute, the distribution of a vote has a closed form in terms of sums of the rotation angles, even under drift. For classical sampling, we average $n$ draws and use eight logarithmically spaced values of $n$ per doubling. We compute the distribution exactly up to $n=4096$. For larger samples, we use an Edgeworth expansion with the exact cumulants for the linear drift path.
+
+Table~\ref{tab:request} reports the best design at each power of ten in $v$. Across all $25$ rates, the minimum error scales as $v^{0.498}$ for circuits and $v^{0.333}$ for sampling. The corresponding numbers of calls scale as $v^{-0.515}$ and $v^{-0.666}$. These exponents are close to the predictions of $\tfrac12$, $\tfrac13$, $-\tfrac12$ and $-\tfrac23$, respectively. Setting $v=V_T/T$ gives the two error exponents from the regret rates $\sqrt{V_TT}$ and $V_T^{1/3}T^{2/3}$ after division by the horizon. The quantum query count has the same predicted exponent as $w^\star$.
+
+The two methods are equally accurate at $v=1.0\cdot10^{-4}$ per call. Below that point the ratio of classical to quantum error grows as $v^{-1/6}$. It reaches $4.8$ at $10^{-8}$, where sampling also requires $6.4$ times as many calls. Above the crossover, sampling is more accurate. At $10^{-3}$ the quantum error is $1.36$ times the classical error.
+
+The constants omitted from the cost model in Figure~\ref{fig:scaling} explain why the curves cross. For error $\varepsilon$, the best quantum design uses $57$--$126$ calls per unit of $\sigma/\varepsilon$. The best classical design uses $12$--$17$ calls per unit of $(\sigma/\varepsilon)^2$. The classical factor is close to $(1.5\times2.58)^2\approx15$, which accounts for both drift and the two-sided $99\%$ normal interval. For canonical amplitude estimation, one vote uses $2M-1$ calls and resolves the mean to about one grid step, at most $2\pi\sigma/M$. Five votes give the best result at every rate for $99\%$ confidence.
+
+In the budget and arm sweeps, $v=V_T/T$ ranges from $3\cdot10^{-5}$ to $4\cdot10^{-3}$, spanning the crossover. At $T=10^9$ the experiments in Table~\ref{tab:refinement} and Figure~\ref{fig:scaling}(d) use $v$ between $3\cdot10^{-8}$ and $4\cdot10^{-6}$. In this range, sampling incurs $1.8$--$3.7$ times the error of the circuits for a single estimate.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{l ccr cr c}
+\toprule
+& \multicolumn{3}{c}{Amplitude estimation} & \multicolumn{2}{c}{Sample mean} & \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+$v$ & error & $M$ & length & error & length & ratio \\
+\midrule
+$10^{-9}$ & $2.47\cdot10^{-4}$ & $2^{14}$ & $163{,}835$ & $1.78\cdot10^{-3}$ & $1{,}143{,}480$ & $7.19$ \\
+$10^{-8}$ & $7.97\cdot10^{-4}$ & $2^{12}$ & $40{,}955$ & $3.83\cdot10^{-3}$ & $262{,}144$ & $4.80$ \\
+$10^{-7}$ & $2.60\cdot10^{-3}$ & $2^{11}$ & $20{,}475$ & $8.24\cdot10^{-3}$ & $55{,}109$ & $3.17$ \\
+$10^{-6}$ & $7.73\cdot10^{-3}$ & $2^{9}$ & $5{,}115$ & $1.78\cdot10^{-2}$ & $11{,}585$ & $2.30$ \\
+$10^{-5}$ & $2.55\cdot10^{-2}$ & $2^{7}$ & $1{,}275$ & $3.83\cdot10^{-2}$ & $2{,}656$ & $1.50$ \\
+$10^{-4}$ & $8.25\cdot10^{-2}$ & $2^{6}$ & $635$ & $8.25\cdot10^{-2}$ & $558$ & $1.00$ \\
+$10^{-3}$ & $2.40\cdot10^{-1}$ & $2^{4}$ & $155$ & $1.77\cdot10^{-1}$ & $99$ & $0.74$ \\
+\bottomrule
+\end{tabular}
+\caption{Best designs at powers of ten in the drift rate $v$ per call for two-point rewards with $\sigma=\tfrac12$. Error is the $99\%$ quantile of $\max_t|\hat\mu-\mu_t|$ in the worst case over $26$ starting means. Length counts oracle calls, one per round. Five votes are optimal at every tested rate. The last column divides classical error by quantum error.}
+\label{tab:request}
+\end{table}
+
+\subsubsection{Amplitude estimation under a drifting oracle}\label{app:exp-drift-qae}
+
+To test Lemma~\ref{lem:drift}, we compute the exact probability that the error exceeds its bound during a request. For a target failure probability $\alpha=0.01$ and $R=15$ votes, the reference planner selects grid sizes $M=64$, $128$ and $256$ for target errors $\varepsilon=1/8$, $1/16$ and $1/32$, respectively.
+
+The mean moves from $c-D/2$ to $c+D/2$ over the request, with total variation $D$. We vary $D/\varepsilon$ from $0$ to $4$ and test six paths. These are a linear ramp, a $16$-step staircase and a single jump after $1/8$, $3/8$, $5/8$ or $7/8$ of the request. We use $17$ centers $c\in[0.3,0.7]$ and compare the canonical (Givens) completion of Proposition~\ref{prop:family} with the qubit ($R_y$) completion.
+
+We evolve the phase and reward registers using the oracle for each round. A Poisson--binomial recursion gives the distribution of the median of $R$ votes. We report worst cases over paths and centers. Testing only the center $\tfrac12$ would place the phase exactly on the grid and understate the failure probability at small drift rates.
+
+Lemma~\ref{lem:drift} requires $|\hat\mu-\mu_t|\le\varepsilon+D$ at every round $t$ of the request. The probability of violating this bound is at most $5\cdot10^{-7}$ for all tested $D$ up to $4\varepsilon$ (Table~\ref{tab:drift-qae} and Figure~\ref{fig:drift-qae}). This range extends beyond the lemma's sufficient condition $\varepsilon\ge C_0D$. In these tests, a single vote fails with probability $6$--$10\%$. The much smaller probabilities in the table are for the median of $15$ votes.
+
+What if we require the estimate to be accurate relative to the starting mean? For $D\le\varepsilon/2$, the probability that the median differs from that mean by more than $\varepsilon$ is at most $1.4\cdot10^{-5}$. At $D=\varepsilon$ this probability reaches one on the worst path. The results for $D\le\varepsilon/2$ are consistent with $C_0=2$ on the tested grid. They also illustrate why Lemma~\ref{lem:drift} allows the extra error $D$. Even if we compare with the average mean over the request, the probability of exceeding error $\varepsilon$ reaches $1.4\cdot10^{-2}$ at $D=2\varepsilon$ and one at $D=4\varepsilon$.
+
+The worst-case results for the two completions agree to three significant digits. We also compare the output distribution with the one obtained by holding the oracle fixed at the average mean. Their total variation distance reaches $0.27$--$0.34$ at $D=\varepsilon/4$ and about $0.95$ at $D=\varepsilon/2$. The output distribution shifts with the mean but remains concentrated. This explains why the error bound in Lemma~\ref{lem:drift} still holds with high probability even when the hybrid argument gives a conservative estimate.
+
+At large drift rates, paths near the ends of the range of centers can leave the band $|\mu-\tfrac12|\le\sigma/2$ in Proposition~\ref{prop:family}. Restricting the comparison to paths inside this band changes only two entries at $D=4\varepsilon$. The largest probability of violating the bound in Lemma~\ref{lem:drift} remains $4.7\cdot10^{-7}$.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{ll cccccc}
+\toprule
+$\varepsilon$ ($M$) & Event & $D=0$ & $D/\varepsilon\le\tfrac14$ & $D/\varepsilon=\tfrac12$ & $1$ & $2$ & $4$ \\
+\midrule
+$1/8$ ($64$) & Lemma~\ref{lem:drift} & $2.7\cdot10^{-8}$ & $\le3.3\cdot10^{-8}$ & $9.1\cdot10^{-9}$ & $7.1\cdot10^{-9}$ & $1.3\cdot10^{-8}$ & $2.1\cdot10^{-8}$ \\
+ & start mean & $2.7\cdot10^{-8}$ & $\le1.7\cdot10^{-7}$ & $1.3\cdot10^{-5}$ & $1$ & $1$ & $1$ \\
+\addlinespace
+$1/16$ ($128$) & Lemma~\ref{lem:drift} & $6.1\cdot10^{-9}$ & $\le1.7\cdot10^{-8}$ & $1.0\cdot10^{-8}$ & $1.6\cdot10^{-8}$ & $3.9\cdot10^{-7}$ & $1.1\cdot10^{-8}$ \\
+ & start mean & $6.1\cdot10^{-9}$ & $\le4.5\cdot10^{-8}$ & $1.4\cdot10^{-5}$ & $1$ & $1$ & $1$ \\
+\addlinespace
+$1/32$ ($256$) & Lemma~\ref{lem:drift} & $1.1\cdot10^{-8}$ & $\le3.4\cdot10^{-8}$ & $1.5\cdot10^{-8}$ & $4.4\cdot10^{-8}$ & $4.7\cdot10^{-7}$ & $2.3\cdot10^{-8}$ \\
+ & start mean & $1.1\cdot10^{-8}$ & $\le8.0\cdot10^{-8}$ & $1.4\cdot10^{-5}$ & $1$ & $1$ & $1$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact failure probabilities for one request ($R=15$ votes, target $\alpha=0.01$) with total drift $D$. We report the worst case over six path shapes, $17$ centers and two completions. The Lemma~\ref{lem:drift} rows count a failure if $|\hat\mu-\mu_t|>\varepsilon+D$ in any round $t$. The start mean rows count a failure if $|\hat\mu-\mu_{\mathrm{start}}|>\varepsilon$.}
+\label{tab:drift-qae}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{figures/x3_drift_qae}
+\caption{Failure probabilities from Table~\ref{tab:drift-qae} as a function of $D/\varepsilon$ for $\varepsilon=1/8$, $1/16$ and $1/32$. Panel (a) uses the error bound in Lemma~\ref{lem:drift}. Panel (b) measures error relative to the starting mean. The dashed line marks $\alpha$.}
+\label{fig:drift-qae}
+\end{figure}
+
+\subsubsection{Gate-level simulation}\label{app:exp-gates}
+
+We next simulate the individual gates in each circuit. This lets us check the exact calculations above and examine the effect of noise. We compile each vote using the gate set $\{R_Z,\sqrt X,X,\mathrm{CX}\}$. Each oracle call uses the mean for its own round. With the qubit completion, the Grover iterate between calls $t$ and $t+1$ is $\mathcal O_{t+1}Z\mathcal O_t^\dagger Z$. The gate count per vote grows linearly in $M$, with about $17$ gates in total and $3$ CX gates per oracle call (Table~\ref{tab:gate-resources}).
+
+We test two noise models separately. In the first, we apply a two-qubit depolarizing channel at rate $p_2$ after each CX gate and a one-qubit channel at rate $p_1=p_2/10$ after each single-qubit gate. In the second, we apply a one-qubit depolarizing channel at rate $p$ to the reward qubit after each oracle call. Both models assume ideal measurements.
+
+We compute the exact output distribution of each vote from the state vector for noiseless circuits and from the density matrix for noisy circuits. The votes run in succession and are measured independently, so their individual distributions determine the distribution of the median of $R=15$ votes. We use the designs from Appendix~\ref{app:exp-drift-qae} and add $M=32$ for $\varepsilon=1/4$. The mean either changes linearly throughout the request or jumps once, after $3/8$ or $5/8$ of the rounds. The centers are $c\in\{0.30,0.35,0.40,0.45,0.55,0.60,0.65,0.70\}$.
+
+Without noise, the gate-level distribution agrees with the exact distribution in Appendix~\ref{app:exp-drift-qae} to within $10^{-11}$. We also checked the gate list, depth and CX count against an independent circuit implementation. The noisy output distributions agree with those of an independent simulator to within $10^{-10}$.
+
+Table~\ref{tab:gate-noise} varies drift and per-gate noise together. For the median of $15$ votes, the failure probability stays below the target $\alpha=0.01$ in every case. It is at most $10^{-8}$ without noise and at most $2.4\cdot10^{-3}$ for $p_2$ up to $10^{-3}$. A single vote can fail with probability as high as $0.35$. To evaluate the median, we use the full distribution of each vote.
+
+For $\varepsilon=1/16$ and $1/32$, drift up to $4\varepsilon$ increases the failure probability by at most a factor of $2.4$ relative to a stationary oracle. At $D=4\varepsilon$ the failure probability actually falls because the error tolerance in Lemma~\ref{lem:drift} increases with the range of the means. At $\varepsilon=1/8$ the stationary failure probability is unusually small ($3.4\cdot10^{-12}$ without noise). The relative increase under drift can then be large, but the probability remains at most $8.4\cdot10^{-6}$.
+
+With a stationary oracle, the tolerable noise level falls roughly as $1/M$ (Table~\ref{tab:gate-threshold} and Figure~\ref{fig:gates}). The largest tested per-gate rate that meets the target $\alpha$ at every center is $10^{-2}$ at $M=32$, $2\cdot10^{-3}$ at $M=128$ and $10^{-3}$ at $M=256$. Each of these rates corresponds to about two expected CX errors per vote. More precise estimates therefore require proportionally lower gate error rates.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{rrrrrr}
+\toprule
+$M$ & Qubits & Oracle calls & Gates & CX & Depth \\
+\midrule
+$8$ & $4$ & $15$ & $277$ & $51$ & $262$ \\
+$16$ & $5$ & $31$ & $573$ & $108$ & $542$ \\
+$32$ & $6$ & $63$ & $1{,}143$ & $212$ & $1{,}094$ \\
+$64$ & $7$ & $127$ & $2{,}265$ & $417$ & $2{,}190$ \\
+$128$ & $8$ & $255$ & $4{,}477$ & $813$ & $4{,}374$ \\
+$256$ & $9$ & $511$ & $8{,}873$ & $1{,}598$ & $8{,}734$ \\
+$512$ & $10$ & $1{,}023$ & $17{,}623$ & $3{,}150$ & $17{,}446$ \\
+$1024$ & $11$ & $2{,}047$ & $35{,}085$ & $6{,}243$ & $34{,}862$ \\
+$2048$ & $12$ & $4{,}095$ & $69{,}957$ & $12{,}407$ & $69{,}686$ \\
+$4096$ & $13$ & $8{,}191$ & $139{,}653$ & $24{,}720$ & $139{,}326$ \\
+\bottomrule
+\end{tabular}
+\caption{Gate counts and depth for one vote with grid size $M$ after compilation into the gate set $\{R_Z,\sqrt X,X,\mathrm{CX}\}$.}
+\label{tab:gate-resources}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{l ccccc}
+\toprule
+$\varepsilon$ ($M$) & $p_2=0$ & $3\cdot10^{-5}$ & $10^{-4}$ & $3\cdot10^{-4}$ & $10^{-3}$ \\
+\midrule
+$1/8$ ($64$) & $5.5\cdot10^{-9}$ & $7.6\cdot10^{-9}$ & $1.5\cdot10^{-8}$ & $9.7\cdot10^{-8}$ & $8.4\cdot10^{-6}$ \\
+$1/16$ ($128$) & $7.0\cdot10^{-9}$ & $1.5\cdot10^{-8}$ & $6.3\cdot10^{-8}$ & $1.2\cdot10^{-6}$ & $1.9\cdot10^{-4}$ \\
+$1/32$ ($256$) & $9.6\cdot10^{-9}$ & $2.9\cdot10^{-8}$ & $2.8\cdot10^{-7}$ & $1.3\cdot10^{-5}$ & $2.4\cdot10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\caption{Probability that a single request ($R=15$ votes, target $\alpha=0.01$) violates the bound in Lemma~\ref{lem:drift} under drift and per-gate depolarizing noise at rates $p_2$ and $p_1=p_2/10$. Each entry is the maximum over paths, centers and $D/\varepsilon\in\{0,\tfrac14,1,2,4\}$.}
+\label{tab:gate-noise}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{r rcc rcc}
+\toprule
+& \multicolumn{3}{c}{Per-gate noise} & \multicolumn{3}{c}{Per-oracle noise} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$M$ & CX per vote & $p_2$ & $p_2\times{}$CX & calls per vote & $p$ & $p\times{}$calls \\
+\midrule
+$32$ & $212$ & $10^{-2}$ & $2.1$ & $63$ & $10^{-1}$ & $6.3$ \\
+$64$ & $417$ & $5\cdot10^{-3}$ & $2.1$ & $127$ & $3\cdot10^{-2}$ & $3.8$ \\
+$128$ & $813$ & $2\cdot10^{-3}$ & $1.6$ & $255$ & $10^{-2}$ & $2.6$ \\
+$256$ & $1{,}598$ & $10^{-3}$ & $1.6$ & $511$ & $3\cdot10^{-3}$ & $1.5$ \\
+\bottomrule
+\end{tabular}
+\caption{Noise tolerance for stationary requests. We report the largest tested rate at which the failure probability is at most $\alpha=0.01$ at every center, along with the expected number of errors per vote at that rate. Successive test rates differ by factors of $2$ to $3.3$. When the largest rate tested still meets the target, it gives only a lower bound on the threshold.}
+\label{tab:gate-threshold}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics{figures/x4_gate_noise}
+\caption{Worst-case probability of violating the bound in Lemma~\ref{lem:drift} over paths and centers in the gate-level simulation ($R=15$ votes, target $\alpha=0.01$). (a) Failure probability as a function of $D/\varepsilon$ at $M=128$ for several two-qubit depolarizing rates $p_2$ ($p_1=p_2/10$). (b) Failure probability as a function of $p_2$ for a stationary oracle with $M=32,\dots,256$. The dashed line marks $\alpha$.}
+\label{fig:gates}
+\end{figure}
+
+\subsection{Tuned baselines and the horizon}\label{app:exp-baselines}
+
+We tune one parameter for each method and call it the window. For the two surrogates in Figure~\ref{fig:scaling} and for successive elimination with sampled rewards (SE-restart), the window is the restart period. For SW-UCB it is the sliding window length, and for D-UCB it is the effective memory $1/(1-\gamma)$ \citep{garivier2011switching}. For Rexp3 it is the batch length \citep{besbes2014nonstationary}.
+
+We test windows equal to $2^j$ times a reference length, with $j=-3,\dots,10$, and include the full horizon $w=T$. The reference length is $w^\star=\sqrt{\qmass T/V_T}$ for the quantum surrogate, $(\snorm2T/(2V_T))^{2/3}$ for the classical surrogate and SE-restart, and $(K\log K)^{1/3}(T/V_T)^{2/3}$ for the other three methods. We select the window with the lowest mean regret on $20$ development paths, breaking ties in favor of the smaller window. We record all choices before drawing any test paths.
+
+All methods use the same fresh set of test paths. For methods that sample rewards, we generate $Y=\mu_{k,t}\pm\sigma_k$ using a hash of the seed, $k$ and $t$ to choose the sign. This ensures that methods pulling the same arm in the same round see the same draw. Rexp3 receives $(Y+\sigma_{\max})/(1+2\sigma_{\max})\in[0,1]$. The UCB confidence bounds use $B=2\sigma_{\max}$ and $\xi=0.6$. SE-restart draws up to $\lceil L\max\{1,(\sigma_k/\varepsilon_r)^2\}\rceil$ samples per arm per level, with $L=2\log(2/0.05)$. It skips a level if there are too few rounds left in the block.
+
+For each sequence of actions, we compute regret exactly against the best arm in each round. We report ratios of mean regret with $95\%$ paired bootstrap intervals. To measure sensitivity to the cost model, we also multiply the quantum surrogate's idealized cost $\lceil\max\{1,\sigma_k/\varepsilon\}\rceil$ by $c=2,4,8,\dots$. The break-even cost $c^\star$ is the multiplier at which the quantum surrogate and the best tuned classical method have equal mean regret. We estimate this point by interpolating in $\log c$ and $\log$ regret.
+
+\subsubsection{The budget and arm sweeps}\label{app:exp-leader-swap}
+
+Table~\ref{tab:leader-swap} and Figure~\ref{fig:baselines} compare the tuned methods at $T=10^6$ on $120$ test paths per point. First consider the two surrogates in Figure~\ref{fig:scaling}, which use the same elimination rule. Even after we tune both windows, the classical surrogate incurs $1.4$--$1.8$ times the quantum surrogate's regret from $V_T=30$ to $2000$ and $1.5$--$1.7$ times its regret from $K=4$ to $128$. The ratio falls to $1.07$ at $V_T=4000$ and to $1.00$ at $K\ge256$. At the largest arm counts, both learners restart at most once and incur nearly the regret of the best fixed arm. SE-restart uses sampled rewards and chooses its sample counts using Hoeffding's inequality. Its regret is $1.1$--$4.5$ times that of the quantum surrogate.
+
+The UCB methods perform better on these instances. The better of SW-UCB and D-UCB nearly ties the quantum surrogate at $V_T=30$ and has lower regret everywhere else. Across the remaining budgets $V_T$, the quantum surrogate incurs $1.1$--$4.0$ times the regret of the better UCB method. Across arm counts $K$, the ratio ranges from $1.2$ to $7.9$. At large $V_T$ or $K$, some methods select a window covering the full horizon.
+
+Only two arms change, and they have equal long-run means. Even a UCB policy that retains its full history switches between them near each crossing. Once it identifies the $K-2$ static arms, it samples them rarely. A learner that restarts must explore them again in every block. The resulting break-even cost is $c^\star<1$ at $15$ of the $16$ points and $c^\star=1.0$ at $V_T=30$.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/x2_baselines}
+\caption{Tuned methods in the budget and arm sweeps ($T=10^6$). Panels (a) and (b) show mean dynamic regret over $120$ test paths. Panels (c) and (d) show mean regret relative to the best tuned baseline using sampled rewards, with $95\%$ paired bootstrap intervals. We show the classical surrogate and the quantum surrogate at $c=1$, $8$ and $128$ times the idealized cost.}
+\label{fig:baselines}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{l r cc l cc c}
+\toprule
+& & \multicolumn{2}{c}{Restart learner $\div$ quantum} & \multicolumn{3}{c}{Quantum $\div$ best baseline} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+Point & Quantum regret & classical & SE-restart & baseline & ratio & $95\%$ interval & $c^\star$ \\
+\midrule
+$V_T=30$ & $7{,}256$ & $1.83$ & $4.48$ & SW-UCB & $0.99$ & $[0.97,1.01]$ & $1.0$ \\
+$V_T=60$ & $12{,}028$ & $1.72$ & $4.16$ & SW-UCB & $1.11$ & $[1.10,1.13]$ & $<1$ \\
+$V_T=120$ & $19{,}942$ & $1.64$ & $3.93$ & D-UCB & $1.45$ & $[1.42,1.48]$ & $<1$ \\
+$V_T=250$ & $30{,}490$ & $1.57$ & $3.88$ & D-UCB & $2.04$ & $[2.00,2.09]$ & $<1$ \\
+$V_T=500$ & $45{,}749$ & $1.65$ & $2.66$ & D-UCB & $2.76$ & $[2.72,2.80]$ & $<1$ \\
+$V_T=1000$ & $70{,}653$ & $1.58$ & $1.92$ & D-UCB & $3.59$ & $[3.55,3.62]$ & $<1$ \\
+$V_T=2000$ & $100{,}711$ & $1.41$ & $1.43$ & D-UCB & $4.01$ & $[4.00,4.02]$ & $<1$ \\
+$V_T=4000$ & $132{,}378$ & $1.07$ & $1.07$ & D-UCB & $3.76$ & $[3.69,3.82]$ & $<1$ \\
+\midrule
+$K=4$ & $9{,}588$ & $1.69$ & $4.03$ & SW-UCB & $1.20$ & $[1.18,1.22]$ & $<1$ \\
+$K=8$ & $17{,}565$ & $1.66$ & $4.00$ & D-UCB & $1.28$ & $[1.24,1.33]$ & $<1$ \\
+$K=16$ & $28{,}641$ & $1.70$ & $4.16$ & D-UCB & $1.82$ & $[1.77,1.87]$ & $<1$ \\
+$K=32$ & $43{,}591$ & $1.64$ & $3.17$ & D-UCB & $2.60$ & $[2.51,2.70]$ & $<1$ \\
+$K=64$ & $67{,}252$ & $1.66$ & $2.13$ & D-UCB & $3.98$ & $[3.87,4.09]$ & $<1$ \\
+$K=128$ & $97{,}024$ & $1.47$ & $1.63$ & D-UCB & $5.33$ & $[5.23,5.44]$ & $<1$ \\
+$K=256$ & $144{,}311$ & $1.00$ & $1.23$ & D-UCB & $6.52$ & $[6.39,6.64]$ & $<1$ \\
+$K=512$ & $140{,}662$ & $1.00$ & $1.16$ & SW-UCB & $7.91$ & $[7.84,7.98]$ & $<1$ \\
+\bottomrule
+\end{tabular}
+\caption{Tuned methods in the budget and arm sweeps at $T=10^6$. We average over $120$ test paths after tuning each window on $20$ development paths. Quantum regret uses the idealized cost. The next two columns divide the regret of the classical surrogate and SE-restart by quantum regret. The best baseline is the method using sampled rewards with the lowest mean regret on the development paths. We report quantum regret relative to this baseline and the break-even cost $c^\star$.}
+\label{tab:leader-swap}
+\end{table}
+
+\subsubsection{Varying the horizon on the switching-leader family}\label{app:exp-horizon}
+
+To study how regret scales with $T$, we use mean paths inspired by the classical lower bound. Every arm has mean $\tfrac12$ except the leader, whose mean is $\tfrac12+g$ with $g=(K\sigma^2V_T/T)^{1/3}$. Every $gT/V_T$ rounds, a new leader is drawn uniformly from the other arms. Uniform random play incurs regret of order $gT(1-1/K)$, which grows as $T^{2/3}$ for fixed $K$, $\sigma$ and $V_T$. If a learner's regret grew as $\sqrt{T}$, its regret relative to random play would decline as $T^{-1/6}$. We use this slope as a benchmark. With our additive noise, the leader and the other arms have disjoint reward supports between switches. The classical lower bound therefore need not apply to these instances.
+
+We test $T\in\{10^6,10^7,10^8,10^9\}$ with $K=8$, $\sigma=\tfrac14$ and $V_T\in\{30,250\}$. We vary the quantum cost multiplier up to $c=1024$ and use $20$ development paths and $60$ test paths per point. Both surrogates use $\delta=0.02$ at every $T$. The cost model omits the $\log(1/\delta)$ factor, so lowering $\delta$ would otherwise improve reliability at no additional cost. We divide each method's regret by the exact regret of uniform random play on the same path.
+
+Table~\ref{tab:horizon} and Figure~\ref{fig:horizon-cost} give the full results for Figure~\ref{fig:scaling}(d). Each classical method incurs a nearly constant fraction of the regret of random play. The slopes of $\log(\text{regret}/\text{random play})$ against $\log T$ are below $0.0015$ in magnitude, with bootstrap intervals inside $\pm0.002$. Discounted UCB has the lowest classical ratio at every point, about $0.81$. The classical surrogate stays between $0.92$ and $0.93$.
+
+The quantum surrogate's ratio falls from $0.79$ to $0.33$ at $V_T=30$ and from $0.93$ to $0.46$ at $V_T=250$. The fitted slopes, with bootstrap intervals in brackets, are $-0.120$ $[-0.121,-0.120]$ and $-0.105$ $[-0.105,-0.105]$, respectively. Both declines are slower than the asymptotic prediction of $-\tfrac16$. The break-even cost $c^\star$ grows as $T^{0.34}$ and $T^{0.33}$ for the two budgets. Both are close to the $T^{1/3}$ dependence predicted by equating the two rates, which gives $c^\star\propto(T/V_T)^{1/3}$.
+
+The observed break-even costs are still well below the $57$--$126$ calls per unit of $\sigma/\varepsilon$ that canonical amplitude estimation uses at $99\%$ confidence (Appendix~\ref{app:exp-request}). Extrapolating the fitted growth rates puts the earliest crossover beyond $T\approx10^{11}$ at $V_T=30$ and $6\cdot10^{11}$ at $V_T=250$. These horizons are optimistic. Matching the surrogates' failure probability per estimate, about $2\cdot10^{-4}$ at $T=10^9$, would require more calls. Even at $c=64$, near the low end of the circuit costs, the quantum surrogate incurs $0.98$ and $0.99$ times the regret of random play at $T=10^9$, compared with $0.81$ for discounted UCB.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rr cccccc cc c}
+\toprule
+& & \multicolumn{6}{c}{Regret relative to random play} & \multicolumn{2}{c}{Quantum $\div$ D-UCB} & \\
+\cmidrule(lr){3-8}\cmidrule(lr){9-10}
+$T$ & $V_T$ & quantum & classical & SE-restart & SW-UCB & D-UCB & Rexp3 & ratio & $95\%$ interval & $c^\star$ \\
+\midrule
+$10^{6}$ & $30$ & $0.786$ & $0.922$ & $0.948$ & $0.853$ & $0.813$ & $0.994$ & $0.97$ & $[0.96,0.97]$ & $1.2$ \\
+$10^{6}$ & $250$ & $0.931$ & $0.927$ & $0.968$ & $0.854$ & $0.814$ & $0.993$ & $1.14$ & $[1.14,1.15]$ & $<1$ \\
+\addlinespace
+$10^{7}$ & $30$ & $0.566$ & $0.925$ & $0.954$ & $0.855$ & $0.814$ & $0.993$ & $0.70$ & $[0.69,0.70]$ & $2.6$ \\
+$10^{7}$ & $250$ & $0.745$ & $0.923$ & $0.944$ & $0.854$ & $0.811$ & $0.994$ & $0.92$ & $[0.92,0.92]$ & $1.5$ \\
+\addlinespace
+$10^{8}$ & $30$ & $0.484$ & $0.928$ & $0.947$ & $0.853$ & $0.815$ & $0.993$ & $0.59$ & $[0.59,0.59]$ & $6.6$ \\
+$10^{8}$ & $250$ & $0.556$ & $0.930$ & $0.953$ & $0.854$ & $0.812$ & $0.993$ & $0.68$ & $[0.68,0.68]$ & $2.6$ \\
+\addlinespace
+$10^{9}$ & $30$ & $0.329$ & $0.924$ & $0.951$ & $0.852$ & $0.813$ & $0.993$ & $0.40$ & $[0.40,0.41]$ & $11.4$ \\
+$10^{9}$ & $250$ & $0.459$ & $0.924$ & $0.954$ & $0.853$ & $0.814$ & $0.993$ & $0.56$ & $[0.56,0.56]$ & $6.8$ \\
+\bottomrule
+\end{tabular}
+\caption{Horizon sweep in Figure~\ref{fig:scaling}(d) at $K=8$ and $\sigma=\tfrac14$. We average over $60$ test paths after tuning each window on $20$ development paths. The quantum and classical columns use the surrogates in Figure~\ref{fig:scaling}(a) at their idealized costs. D-UCB has the lowest classical regret on the development paths at every point. The last column gives the break-even cost $c^\star$.}
+\label{tab:horizon}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/x2h_horizon}
+\caption{Regret relative to uniform random play as the horizon grows in the switching-leader family ($K=8$, $\sigma=\tfrac14$). We tune each method on $20$ development paths and evaluate it on $60$ test paths. Panels (a) and (b) use $V_T=30$ and $V_T=250$, respectively. Panel (c) shows the break-even cost $c^\star$, the multiplier of $\lceil\sigma/\varepsilon\rceil$ at which the quantum surrogate and the best tuned classical method (discounted UCB at every point) have equal mean regret. We omit the point at $T=10^6$ and $V_T=250$ because the multiplier is below $1$.}
+\label{fig:horizon-cost}
+\end{figure}
+
+\clearpage
+\renewcommand{\floatpagefraction}{0.5}

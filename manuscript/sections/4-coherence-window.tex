@@ -1,0 +1,41 @@
+\section{Learning the Coherence Window}\label{sec:bob}
+
+Section~\ref{sec:mab} assumes that the learner knows $V_T$. Without this information, the learner can use the same base algorithm and learn how often to restart it.
+
+
+
+\begin{algorithm}[h]
+\caption{Learning the coherence window with EXP3}
+\label{alg:bob}
+\begin{algorithmic}[1]
+\STATE \textbf{Input:} horizon $T$; deviations $\{\sigma_k\}$.
+\STATE $E\leftarrow\min\{T,\lceil\qmass^{2/3}T^{1/3}\rceil\}$; $W\leftarrow\max\{1,\lfloor E/2\rfloor\}$; $J\leftarrow\{2^j:0\le j\le\lfloor\log_2W\rfloor\}$; initialize EXP3 over $J$
+\FOR{epoch $i=1,\dots,\lceil T/E\rceil$}
+\STATE draw $w_i\in J$ from EXP3; from a fresh state, run Algorithm~\ref{alg:elim} at confidence $1/(2T)$, restarting it after every $w_i$ of its calls
+\STATE follow each of its calls by a companion call, a fresh forward call to the same arm measured at once; play arbitrarily on at most one leftover round
+\STATE give EXP3 gain $2Z_i/E$, where $Z_i$ is the sum of companion rewards
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+Algorithm~\ref{alg:bob} treats a geometric grid of candidate windows as the arms of a second bandit problem \citep{cheung2019nonstationary}. At the start of each epoch of length $E$, EXP3 \citep{auer2002nonstochastic} selects a window. Algorithm~\ref{alg:elim} starts afresh at each epoch and restarts after the selected number of its own calls. Its payoff for a given window is independent of earlier window choices. EXP3 retains its weights across epochs.
+
+EXP3 needs one payoff per epoch. Classical methods for detecting changes \citep{wei2021nonstationary} use the rewards observed by the base learner. Here each coherent query incurs regret but yields no separate reward sample. We therefore follow every call of Algorithm~\ref{alg:elim} with a fresh forward call to the same arm. We measure this companion call immediately to obtain a reward without disturbing the ongoing computation. A full epoch holds $\lfloor E/2\rfloor$ pairs, so the grid stops at $W$ and the gain $2Z_i/E$ lies in $[0,1]$. Pairing doubles the number of rounds. The variation between consecutive rounds bounds the cost of sampling one step later.
+
+\begin{theorem}[Appendix~\ref{app:bob}]\label{thm:bob}
+Under Assumption~\ref{ass:oracle-smooth}, Algorithm~\ref{alg:bob}, run without knowledge of $V_T$, achieves for every $V_T\in[0,T]$
+\[
+R(T)\;=\;\Otil\Big(\sqrt{K V_T T}\;+\;K^{1/3}T^{2/3}\Big).
+\]
+\end{theorem}
+
+Learning the window adds a term independent of $V_T$. We recover the rate of Theorem~\ref{thm:mab-ub} when $V_T\ge(T/K)^{1/3}$ and match or improve on the classical rate for known $V_T$ when $1\lesssim V_T\le T/K$. For the grid window closest to the ideal one, the base algorithm contributes $\Otil(T\qmass/w+wV_T)$. Over $\lceil T/E\rceil$ epochs with payoffs in $[0,E]$, EXP3 adds $\Otil(\sqrt{ET})$. If the ideal window exceeds the grid maximum, using the largest available window costs an additional $O(T\qmass/E)$. Choosing $E\asymp\qmass^{2/3}T^{1/3}$ balances these last two costs.
+
+% Place the two-column figure near the experiments in Section 6.
+\begin{figure*}[t]
+\centering
+% Natural size (503 x 147 pt): every label is 9 pt as drawn.
+\includegraphics{figures/fig2_camera_ready}
+\caption{(a) Simulated regret at $T=10^6$ with the quantum window set to $2w^\star$ and the classical window at its theoretical value. Bands show the $10$th--$90$th percentiles around the medians. (b) Quantum regret relative to its minimum across windows. (c) Smallest $99$th-percentile error for a single estimate ($\sigma=\tfrac12$). (d) Regret relative to random play as the best arm switches ($K=8$). All methods are tuned. Filled and open markers indicate $V_T=30$ and $250$, respectively.}
+\label{fig:scaling}
+\end{figure*}

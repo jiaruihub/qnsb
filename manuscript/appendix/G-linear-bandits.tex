@@ -1,0 +1,59 @@
+\section{Linear-Bandit Proofs}\label{app:lin}
+
+\subsection{Reduction (Theorem~\ref{thm:lin})}\label{app:lin-reduction}
+\begin{algorithm}[ht]
+\caption{Restarted quantum linear bandit}
+\label{alg:lin-restart}
+\begin{algorithmic}[1]
+\STATE \textbf{Input:} horizon $T$; window $w$; action set $\A$; stationary routine $\mathsf S$.
+\STATE partition $[T]$ into consecutive blocks of length at most $w$
+\FOR{each block $\mathcal B$}
+\STATE initialize a fresh copy $\mathsf S_{\mathcal B}$ with horizon $|\mathcal B|$
+\FOR{each query-round $t\in\mathcal B$}
+\STATE let $\mathsf S_{\mathcal B}$ classically select $x_t\in\A$ and its next circuit operation
+\STATE execute the requested call to $\mathcal O_{x_t,t}$, its inverse, or its controlled version, with any input-independent gates prescribed by $\mathsf S_{\mathcal B}$; at the end of a stage, measure and update $\mathsf S_{\mathcal B}$
+\ENDFOR
+\STATE discard any unfinished stage and all state associated with $\mathcal B$
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+Algorithm~\ref{alg:lin-restart} starts each block with a fresh copy of the stationary subroutine. Its initial state is independent of all previous calls. The stationary regret guarantee includes any unfinished stage at the end of the block. As before, let $R_{\mathrm{stat}}^{\mathrm{lin}}(w,d,\A)$ be the largest such bound over horizons of length at most $w$. Fix a block $\mathcal B=\{b,\ldots,e\}$ and denote the optimal mean reward by $h_{\A}(\theta)=\max_{x\in\A}\langle x,\theta\rangle$. Since
+\[
+|h_{\A}(\theta)-h_{\A}(\theta')|
+\le\sup_{x\in\A}|\langle x,\theta-\theta'\rangle|,
+\]
+the variation measured over the action set bounds changes in both the optimal mean and the mean of any fixed action. In particular, if $x_{\mathcal B}^\star\in\argmax_{x\in\A}\langle x,\theta_b\rangle$ is optimal at the start of the block, then for any $t\in\mathcal B$,
+\[
+\begin{aligned}
+h_{\A}(\theta_t)-\langle x_{\mathcal B}^\star,\theta_t\rangle
+&=\big(h_{\A}(\theta_t)-h_{\A}(\theta_b)\big)
+ +\langle x_{\mathcal B}^\star,\theta_b-\theta_t\rangle\\
+&\le 2\sum_{s=b}^{t-1}
+\sup_{x\in\A}|\langle x,\theta_{s+1}-\theta_s\rangle|
+\le2\Vpath_{\A}(\mathcal B).
+\end{aligned}
+\]
+Summing this gap over at most $w$ rounds in each block and adding the regret against $x_{\mathcal B}^\star$ gives
+\[
+R(T)\le\sum_{\mathcal B}
+\left(R_{\mathcal B}^{\mathrm{fix}}+2w\Vpath_{\A}(\mathcal B)\right).
+\]
+Applying the assumed robustness bound in each block and using $\sum_{\mathcal B}\Vpath_{\A}(\mathcal B)\le B_T$ yields
+\[
+R(T)\le\left\lceil\frac{T}{w}\right\rceil R_{\mathrm{stat}}^{\mathrm{lin}}(w,d,\A)
++(\kappa_{\mathrm{lin}}(w)+2)B_Tw.
+\]
+If $B_T\le C_d/T$, choose $w=T$ to obtain $\Otil(C_d)$. Otherwise choose $w=\min\{T,\lceil\sqrt{C_dT/B_T}\rceil\}$. Since $B_T\le T$ for $[0,1]$-valued rewards and $C_d\ge1$, this integer lies in $[1,T]$. Up to logarithmic factors, rounding adds at most $B_T$ to the drift term, and an extra block contributes $C_d$. Both terms are absorbed by $C_d+\sqrt{C_dB_TT}$. Hence
+\[
+R(T)=\Otil\!\left(C_d+\sqrt{C_dB_TT}\right)
+\]
+for every $B_T\in[0,T]$. The argument allows the variation to be concentrated in a few rounds. \hfill$\square$
+
+\subsection{Connection to stationary QLinUCB}\label{app:lin-qlinucb}
+The QLinUCB algorithm of \citet{wan2023quantum} uses its current confidence set to choose an optimistic action $x_s$. It estimates $\langle x_s,\theta\rangle$ by quantum mean estimation to accuracy $\varepsilon_s=\|x_s\|_{V_{s-1}^{-1}}$ and gives the estimate weight $\varepsilon_s^{-2}$ in a regularized least-squares update. This adds the rank-one term $\varepsilon_s^{-2}x_sx_s^\top$ to the design matrix at stage $s$. The growth of its determinant limits the number of stages to $\Otil(d)$. For bounded rewards the stationary analysis gives $R_{\mathrm{stat}}^{\mathrm{lin}}(w,d,\A)=\Otil(d^2)$.
+
+Substituting $C_d=d^2$ into Theorem~\ref{thm:lin} gives $\Otil(d^2+d\sqrt{B_TT})$ if QLinUCB satisfies the theorem's regret bound within each block. The analysis of \citet{wan2023quantum} holds the parameter $\theta$ fixed across stages. Proving the required regret bound when the oracle changes within a block remains open.
+
+\subsection{Linear lower bound (Proposition~\ref{prop:lin-lb})}\label{app:lin-lb}
+Take $\A=\{e_1,\dots,e_d\}$ and $\theta_t=(\mu_{1,t},\dots,\mu_{d,t})$. Then $\langle e_k,\theta_t\rangle=\mu_{k,t}$ and the oracle for action $e_k$ is the oracle for arm $k$. The variation budget $B_T=\sum_t\max_k|\mu_{k,t+1}-\mu_{k,t}|$ is exactly the MAB budget. The resulting linear bandit has the same dynamic regret, oracle access and variation budget as the $d$-armed instance in Theorem~\ref{thm:mab-lb}. Since $\snorm1=\sum_{k=1}^d\sigma_k=\Theta(d)$ when $\sigma_k=\Theta(1)$, the MAB lower bound $\Omega(\sqrt{\snorm1 B_T T})$ becomes $\Omega(\sqrt{d B_T T})$. \hfill$\square$

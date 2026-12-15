@@ -1,0 +1,53 @@
+\section{Introduction}\label{sec:intro}
+
+A news site that recommends an article learns whether the reader clicks on it. It never learns whether the same reader would have clicked on a different article. As readers' interests shift, yesterday's clicks become less informative. Classical algorithms can discard or down-weight old observations.
+
+With quantum access to a reward distribution, a learner can estimate its mean with fewer queries than classical sampling requires \citep{wan2023quantum}. Does this advantage persist when the mean changes during estimation?
+
+In the classical stochastic multi-armed bandit (MAB) problem \citep{robbins1952some,lai1985asymptotically,auer2002finite,slivkins2019introduction}, a learner chooses one of $K$ arms in each of $T$ rounds and observes only the reward of the chosen arm. Bandit algorithms are used in clinical trials \citep{thompson1933likelihood,villar2015multi}\iffullversion, recommendation \citep{li2010contextual} and channel allocation in wireless networks \citep{gai2010learning}\else{} and recommendation \citep{li2010contextual}\fi. Linear bandits allow the learner to share information across arms \citep{dani2008linear,lattimore2020bandit}. Other variants restrict the learner to moves along a changing graph \citep{chakraborty2026learning} or let a principal pay myopic agents to explore \citep{frazier2014incentivizing,chakraborty2024incentivized}.
+
+When expected rewards change over time, the best arm can change too. We measure performance by \emph{dynamic regret}, the cumulative gap in expected reward between the best arm in each round and the arm the learner chooses. The variation budget $V_T$ of \citet{besbes2014nonstationary} bounds the total change in the vector of mean rewards, allowing both gradual drift and abrupt jumps. Other models count change points \citep{garivier2011switching,auer2019adaptively}. For bounded rewards the classical minimax dynamic regret is $\Thetil((KV_T)^{1/3}T^{2/3})$ in the moderate-drift regime $\sqrt{K/T}\lesssim V_T\lesssim T/K$ (Appendix~\ref{app:moderate}).\extendedversionnote
+
+Why does the exponent $2/3$ arise? A learner that restarts every $w$ rounds must relearn the best arm in each block, and in a long block it may keep playing an arm that is no longer best (Figure~\ref{fig:coherence-window}a). Classically, learning $K$ arms in one block costs $\Theta(\sqrt{Kw})$ regret. Over $T$ rounds the learning cost $T\sqrt{K/w}$ balances the drift cost $V_Tw$ at $w\asymp(T\sqrt K/V_T)^{2/3}$, giving $(KV_T)^{1/3}T^{2/3}$.
+
+Quantum access reduces the cost of learning. A \emph{quantum reward oracle} prepares a quantum state that yields a sample from the arm's reward distribution when measured. Quantum Monte Carlo methods can query the same arm repeatedly within one computation without measuring the reward after each query. The queries are \emph{coherent} because the algorithm retains the quantum state between calls. Measuring the final state gives an estimate of the arm's mean reward.
+
+For an arm with standard deviation $\sigma$, quantum mean estimation achieves additive error $\varepsilon$ with $O(\sigma/\varepsilon)$ queries, compared with $O(\sigma^2/\varepsilon^2)$ classical samples \citep{montanaro2015quantum,kothari2023mean}. An arm whose mean is $\Delta$ below the best can then be ruled out after about $\sigma/\Delta$ queries. This costs about $\sigma$ in regret even for small $\Delta$, compared with $\sigma^2/\Delta$ classically. For stationary bandits, \citet{wan2023quantum} use this speedup to achieve regret that grows only polylogarithmically with $T$. As in their model, a classical learning rule chooses which arm to query based on past measurement outcomes (Definition~\ref{def:oracle}).
+
+Drift poses two problems. First, the learner can discard an estimate or give it less weight, but it cannot change the contribution of an individual query after measurement. Second, the oracle may change during estimation. Repeating the computation need not remove the resulting error.
+
+\begin{figure}[t]
+\centering
+\input{figures/coherence_window}
+\caption{(a) Every $w$ rounds the learner discards its estimates and quantum state. Each bar is one coherent request to one arm, measured at its end. Shaded: the drift cost after arm~2 overtakes arm~1. (b) Cheaper relearning shortens the best window and lowers regret. Illustration with $K=4$, $T=10^6$, $V_T=10^2$; labels omit constants.}
+\label{fig:coherence-window}
+\end{figure}
+
+We show that the quantum advantage persists if the learner restarts at suitable intervals. We run a stationary quantum bandit algorithm in blocks of $w$ rounds and call $w$ the \emph{coherence window}. Since the stationary algorithm's regret grows only polylogarithmically with the block length, relearning costs $\Otil(K)$ per block. Balancing the total learning cost $KT/w$ against the drift cost $V_Tw$ gives $w^\star\asymp\sqrt{KT/V_T}$ and dynamic regret $\Otil(\sqrt{KV_TT})$ in the moderate-drift regime (Figure~\ref{fig:coherence-window}b). We charge each block only for variation within it, so the changes can occur at any time.
+
+Table~\ref{tab:rates} summarizes our four results. For known $V_T$, Theorem~\ref{thm:mab-ub} gives dynamic regret $\Otil(K+\sqrt{KV_TT})$ for every budget. We assume that a small change in an arm's mean causes at most a proportional change in its reward oracle (Assumption~\ref{ass:oracle-smooth}). A family of two-point rewards satisfies this condition and also gives our lower bound. In the moderate-drift regime, Theorem~\ref{thm:mab-lb} shows that the rate is optimal up to logarithmic factors for learners that query one arm at a time, even if they retain quantum memory across arm switches. For unequal standard deviation bounds $\sigma_k$, the lower bound replaces $K$ by $\snorm1=\sum_k\sigma_k$.
+
+When $V_T$ is unknown, Theorem~\ref{thm:bob} gives regret $\Otil(\sqrt{KV_TT}+K^{1/3}T^{2/3})$. A second bandit algorithm learns which window to use. We give it feedback by measuring extra queries to the same arm without disturbing the ongoing computation (Section~\ref{sec:bob}). Theorem~\ref{thm:lin} extends the restart argument to quantum linear bandits. A stationary subroutine of complexity $C_d$ yields $\Otil(C_d+\sqrt{C_dB_TT})$ if it remains stable under drift within a block. We do not verify this condition for a particular algorithm.
+
+The restart strategy itself is classical. Our analysis bounds the error of quantum estimates under drift (Lemma~\ref{lem:drift}) and shows how the lower cost of relearning changes the optimal restart interval. Section~\ref{sec:exp} tests the predicted scaling.
+
+\subsection{Related Work}
+\citet{besbes2014nonstationary,besbes2015nonstationary} developed the variation-budget model and established its classical minimax rate. Later work considers how to adapt when the learner does not know how much the rewards will change. \citet{cheung2019nonstationary} use a second bandit algorithm to select a window. \citet{auer2019adaptively} attain optimal switching regret without knowing the number of changes. \citet{wei2021nonstationary} show how to turn a suitable stationary algorithm into one with optimal dynamic regret. These methods limit the influence of old data through windows, restarts or adaptive weighting. In our setting, quantum estimation makes frequent restarts less costly.
+
+Early work on quantum bandits focused on exploration and best-arm identification \citep{casale2020quantum,wang2021quantum}. For stationary MAB and linear bandits, \citet{wan2023quantum} showed that quantum mean estimation yields cumulative regret that grows only polylogarithmically with the horizon. Later work extended this approach to heavy-tailed rewards \citep{wu2023quantum}, Lipschitz action spaces \citep{yi2025quantum} and sparse linear bandits \citep{HuSparse2025}. We study how long quantum estimates remain useful when rewards change over time.
+
+The form of access matters. In the channel model studied by \citet{buchholz2025multiarmed}, a quantum learner needs as many queries as a classical learner. We assume access to unitary oracles and their inverses, as in \citet{wan2023quantum}. In a separate model, the environment is an unknown quantum state and the actions are measurements \citep{lumbreras2022multiarmed}. In our model, each arm's oracle encodes a classical reward distribution that can change over time. Appendix~\ref{app:related} discusses related work in more detail.
+
+\begin{table*}[t]
+\centering
+\begin{tabular}{llll}
+\toprule
+Setting & Classical (known $V_T$) & This work (known $V_T$) & This work (unknown $V_T$)\\
+\midrule
+MAB, budget $V_T$ & $\Thetil((KV_T)^{1/3}T^{2/3})$ & $\Otil(K+\sqrt{KV_TT})$, $\Omtil(\sqrt{\snorm1V_TT})$ & $\Otil(\sqrt{KV_TT}+K^{1/3}T^{2/3})$\\
+Linear, budget $B_T$ & $\Omega(d^{2/3}B_T^{1/3}T^{2/3})$ & $\Otil(d^2+d\sqrt{B_TT})$, $\Omega(\sqrt{dB_TT})$ & ---\\
+\bottomrule
+\end{tabular}
+\caption{Dynamic-regret rates, with $\snorm1=\sum_k\sigma_k$; $\Otil$, $\Omtil$ and $\Thetil$ hide polylogarithmic factors. The classical MAB rate \citep{besbes2014nonstationary} is for the moderate-drift regime, and the classical linear entry is the lower bound of \citet{cheung2019nonstationary}. For constant-order deviations the quantum MAB bounds match up to logarithmic factors over the range of Theorem~\ref{thm:mab-lb}. Our upper bounds use Assumption~\ref{ass:oracle-smooth}. The linear result also requires the stability condition in Theorem~\ref{thm:lin}. The lower bounds hold for learners that query one arm at a time.}
+\label{tab:rates}
+\end{table*}

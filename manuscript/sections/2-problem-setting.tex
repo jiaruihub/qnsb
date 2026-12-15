@@ -1,0 +1,45 @@
+\section{Problem Setting and Preliminaries}\label{sec:model}
+
+Arm $k\in[K]$ at round $t$ has reward distribution $P_{k,t}$ on $[0,1]$, with mean $\mu_{k,t}$ and standard deviation at most $\sigma_k\le\tfrac12$. The bounds $\sigma_k$ are known and hold at every round. The sequence $\{P_{k,t}\}$ is fixed in advance and does not react to the learner.
+
+At round $t$ the learner selects an arm $a_t\in[K]$. The best arm at that round has mean reward $\mu_t^\star=\max_{k\in[K]}\mu_{k,t}$. The variation budget bounds the total change in the means, $\sum_{t=1}^{T-1}\max_{k\in[K]}|\mu_{k,t+1}-\mu_{k,t}|\le V_T$. Dynamic regret is the expected cumulative gap to the best arm at each round,
+\begin{equation}\label{eq:regret}
+R(T)=\E\left[\textstyle\sum_{t=1}^T\big(\mu_t^\star-\mu_{a_t,t}\big)\right],
+\end{equation}
+where the expectation is over the learner's randomization and measurement outcomes. Setting $V_T=0$ recovers the stationary bandit.
+
+To choose the restart interval, we use the query mass $\qmass=K+\snorm1$, where $\snorm1=\sum_k\sigma_k$. Estimating all arms takes at least $K$ queries, one per arm. For a given accuracy, the variance-dependent cost is proportional to $\sigma_k$ for arm $k$. Since $K\le\qmass\le3K/2$, we can state our upper bounds in $K$ without changing the rates. The lower bound in Section~\ref{ssec:mab-lb} scales with $\snorm1$.
+
+In a stochastic linear bandit the learner chooses from a compact action set $\A\subset\Real^d$. An unknown parameter sequence $\{\theta_t\}$, fixed in advance, determines the mean reward $\langle x,\theta_t\rangle\in[0,1]$ of each action $x$. We compare $x_t$ with $x_t^\star\in\argmax_{x\in\A}\langle x,\theta_t\rangle$, giving dynamic regret $R(T)=\E[\sum_{t=1}^T\langle x_t^\star-x_t,\theta_t\rangle]$. We bound the total change in mean rewards across the action set by $\sum_{t=1}^{T-1}\sup_{x\in\A}|\langle x,\theta_{t+1}-\theta_t\rangle|\le B_T$. Taking $\A=\{e_1,\dots,e_d\}$ recovers a $d$-armed bandit. We focus on the finite-arm model.
+
+Quantum access changes how the learner observes rewards. The actions and regret are the same as in a classical bandit. Suppose $P_{k,t}$ has finite support $\mathcal Y\subset[0,1]$. As in \citet{wan2023quantum}, the reward oracle is a unitary operator that prepares the state
+\[
+\mathcal O_{k,t}|0\rangle=\textstyle\sum_{y\in\mathcal Y}\sqrt{P_{k,t}(y)}\,|y\rangle .
+\]
+Here $|0\rangle$ is a fixed input state, orthogonal to every reward state $|y\rangle$ (also when $0\in\mathcal Y$). Measuring the reward register immediately gives an ordinary sample from $P_{k,t}$. The learner can also use the oracle, its inverse and their controlled versions in a quantum computation. For example, amplitude estimation combines many calls before measuring the result. We specify the full unitary, including how it acts on states other than $|0\rangle$. Each forward, inverse or controlled call takes one round and incurs regret $\mu_t^\star-\mu_{a_t,t}$, even if the learner makes no measurement.
+
+Our algorithms use the following access model.
+\begin{definition}[Per-arm access]\label{def:oracle}
+The interaction is divided into stages. At the start of a stage the learner chooses one arm as a function of its classical record (its random seed and all measurement outcomes so far). During the stage it calls only that arm's oracle, which continues to drift, and between calls it may apply unitaries that do not depend on the environment and measure. The stage ends with a measurement, and no quantum state is carried into the next stage.
+\end{definition}
+\noindent The lower bound in Section~\ref{ssec:mab-lb} also covers learners that retain quantum memory across arm switches. They still query one arm at a time and choose that arm from their classical record (Definition~\ref{def:one-arm}, Appendix~\ref{app:lb-com}). Neither model allows queries to a superposition of arms. Such queries speed up best-arm identification \citep{wang2021quantum}, but whether they reduce cumulative regret remains open (Appendix~\ref{app:coherent}).
+
+The speedup comes from quantum mean estimation, which gives the following standard guarantee for a fixed oracle \citep{montanaro2015quantum,kothari2023mean,nayak1999quantum}.
+
+\begin{lemma}\label{lem:check}
+For $\varepsilon,\delta\in(0,1/2)$, the mean of a stationary arm with variance at most $\sigma_k^2$ can be estimated to additive error $\varepsilon$ with probability at least $1-\delta$ using $\lceil C_{\mathrm{me}}\max\{1,\sigma_k/\varepsilon\}\log(1/\delta)\rceil$ oracle queries, for an absolute constant $C_{\mathrm{me}}$, and the dependence on $\max\{1,\sigma_k/\varepsilon\}$ is optimal up to logarithmic factors.
+\end{lemma}
+
+Why do we need an assumption beyond the variation budget? Two reward distributions can have the same mean yet correspond to very different quantum states. Even for a fixed distribution, the oracle can act in many ways on inputs other than $|0\rangle$. This part of the unitary, called its completion, also affects the computation. We therefore bound how much the entire oracle can change as the mean changes.
+
+\begin{assumption}\label{ass:oracle-smooth}
+There is an absolute constant $L_{\mathcal O}$ such that $\|\mathcal O_{k,t+1}-\mathcal O_{k,t}\|_{\op}\le L_{\mathcal O}|\mu_{k,t+1}-\mu_{k,t}|/\sigma_k$ for every arm with $\sigma_k>0$ and every $t<T$.
+\end{assumption}
+
+\noindent The two-point example below explains the factor $1/\sigma_k$. The closer the two reward values are, the more their probabilities must change to produce a given shift in the mean. Assumption~\ref{ass:oracle-smooth} excludes arms with $\sigma_k=0$. For these arms, a change in the mean produces an orthogonal reward state, and one measured query reveals the current mean exactly.
+
+\begin{proposition}[Appendix~\ref{app:lb-family}]\label{prop:family}
+Fix $\sigma_k\in(0,\tfrac12]$ and let arm $k$ take the two values $v_\pm=\tfrac12\pm\sigma_k$ with $\Pr[v_+]=p_k(\mu)=\tfrac12+\frac{\mu-1/2}{2\sigma_k}$, a valid law of mean $\mu$ and variance at most $\sigma_k^2$ whenever $|\mu-\tfrac12|\le\sigma_k/2$. Let $|\phi_{k,\mu}\rangle=\sqrt{1-p_k(\mu)}\,|v_-\rangle+\sqrt{p_k(\mu)}\,|v_+\rangle$, and let $\mathcal O_{k,\mu}$ be its canonical Givens completion: the rotation that maps $|0\rangle$ to $|\phi_{k,\mu}\rangle$ and $|\phi_{k,\mu}\rangle$ to $-|0\rangle$ and fixes every state orthogonal to both. Then $\|\mathcal O_{k,\mu}-\mathcal O_{k,\mu'}\|_{\op}\le3|\mu-\mu'|/\sigma_k$ for all admissible $\mu,\mu'$, and the same bound holds for the corresponding inverse and controlled calls. Every mean path in this family therefore satisfies Assumption~\ref{ass:oracle-smooth} with $L_{\mathcal O}=3$.
+\end{proposition}
+
+\noindent In this family, the mean determines the probabilities of the two fixed rewards, and the specified oracle varies smoothly with those probabilities. In general, the distribution can change even if the mean stays fixed, so the variation budget alone does not imply Assumption~\ref{ass:oracle-smooth}. We use the same two-point family for the lower bound.

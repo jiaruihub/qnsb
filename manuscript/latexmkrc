@@ -1,0 +1,13 @@
+# latexmkrc: read by latexmk, both locally and on Overleaf.
+# camera-ready.tex prints the appendix numbers of the extended version, which
+# it reads from appendices.aux. That file is written when full.tex is compiled,
+# so before each pdflatex run on camera-ready.tex we bring full.tex up to date.
+# When nothing in full.tex has changed this check takes about a second.
+$pdflatex = 'internal pdflatex_after_full %S %O';
+sub pdflatex_after_full {
+    my ($source, @options) = @_;
+    if ($source =~ /camera-ready\.tex$/) {
+        system('latexmk', '-pdf', '-interaction=nonstopmode', 'full.tex');
+    }
+    return system('pdflatex', @options, $source);
+}

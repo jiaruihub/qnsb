@@ -1,0 +1,65 @@
+% camera-ready.tex: the AAAI-27 proceedings version (main text and references).
+% Appendix numbers come from appendices.aux, written when full.tex is built.
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage{aaai2027}  % DO NOT CHANGE THIS
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+%
+\input{shared/preamble}
+% Pointer to the extended version, attached to the first appendix reference
+% (sections/1-introduction.tex). full.tex defines it as empty.
+% \newcommand{\extendedversionnote}{\footnote{Appendices~\mbox{\ref{app:reduction}--\ref{app:coherent}}, with the proofs and the experimental details, are in the extended version (link below the abstract).}}
+
+\newcommand{\extendedversionnote}{\footnote{Appendices~\mbox{\ref{app:reduction}--\ref{app:related}}, with the proofs, the experimental details and more related work, are in the extended version (link below the abstract).}}
+
+\usepackage{xr}
+\externaldocument{appendices}
+%
+\pdfinfo{
+/TemplateVersion (2027.2)
+}
+
+\setcounter{secnumdepth}{1}
+
+\input{shared/frontmatter}
+
+\begin{document}
+\maketitle
+
+\input{shared/abstract}%
+
+% Links block: must sit between (not within) the abstract and the main body.
+% Keep full.pdf at the repository root so the printed link stays valid.
+\begin{links}
+    \link{Code}{https://github.com/jiaruihub/qnsb}
+    \link{Full version}{https://jiaruihub.github.io/qnsb/full.pdf}
+\end{links}
+
+% The % after each \input stops TeX from adding a space at the end of the
+% file's last paragraph, so the text sets exactly as if it were inline.
+\input{sections/1-introduction}%
+
+\input{sections/2-problem-setting}%
+
+\input{sections/3-quantum-mab}%
+
+\input{sections/4-coherence-window}%
+
+\input{sections/5-linear-bandits}%
+
+\input{sections/6-experiments}%
+
+\input{sections/7-conclusion}%
+
+\input{sections/acknowledgments}%
+
+% aaai2027.sty sets \bibliographystyle{aaai2027} automatically when natbib is
+% loaded; per the AuthorKit instructions, no explicit \bibliographystyle here.
+\bibliography{shared/refs}
+
+\end{document}
